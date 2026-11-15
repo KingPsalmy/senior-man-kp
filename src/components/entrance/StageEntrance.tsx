@@ -21,7 +21,8 @@ function StageScene({ opening = false, onEnter, onPhotoAnimationEnd }: {
 }) {
   const invitation = <><span>Click here to continue</span><ArrowRight size={18} aria-hidden="true" /></>
   return (
-    <main className={"stage-entrance" + (opening ? " stage-opening" : "")}>
+    <main className={"stage-entrance" + (opening ? " stage-opening" : "")}
+      style={{ "--stage-drapes": `url("${mediaAssets["stage-drapes"]}")` } as React.CSSProperties}>
       <div className="stage-reveal" aria-hidden="true" onAnimationEnd={onPhotoAnimationEnd}
         style={{ "--stage-photo": `url("${mediaAssets["hero-pic-left-2"]}")` } as React.CSSProperties} />
       <div className="stage-curtain stage-curtain-left" aria-hidden="true" />
