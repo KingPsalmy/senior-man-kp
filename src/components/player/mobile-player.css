@@ -20,15 +20,15 @@
   .mp-expand { color: var(--text-muted); }
   .mp-expand[aria-expanded="true"] svg { transform: rotate(180deg); }
   .mp-control:focus-visible, .mp-options button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-  .mp-panel { padding: 16px 18px 12px; border-bottom: 1px solid var(--border-dim); }
+  .mp-panel { padding: 8px 14px; border-bottom: 1px solid var(--border-dim); }
   .mp-panel[hidden] { display: none; }
-  .mp-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-primary); font-size: 14px; font-weight: 600; }
-  .mp-panel-heading .fp-license { padding: 10px 14px; font-size: 10px; }
-  .mp-seek-row { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; }
+  .mp-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-primary); font-size: 13px; font-weight: 600; }
+  .mp-panel-heading .fp-license { padding: 8px 12px; font-size: 10px; }
+  .mp-seek-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
   .mp-seek-row span { font: 11px var(--font-mono); color: var(--text-muted); }
   .mp-seek-row input { flex: 1; min-width: 0; height: 24px; accent-color: var(--gold); }
   .mp-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .mp-options button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 58px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-secondary); padding: 6px 2px; }
+  .mp-options button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-secondary); padding: 3px 2px; }
   .mp-options button span { font-size: 11px; }
   .mp-options button[aria-pressed="true"], .mp-options button[data-active="true"] { color: var(--gold); background: #d6b87512; border-color: #d6b87535; }
   body:has(.fp .mobile-player) { padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)); }
