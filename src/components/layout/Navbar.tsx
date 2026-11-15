@@ -9,8 +9,8 @@ import { useCartStore } from "@/store/cartStore"
 import { useFavoritesStore } from "@/store/favoritesStore"
 const links = [
   { href: "/beatstore/beats", label: "Discover beats" },
-  { href: "/licensing", label: "Licensing" },
-  { href: "/my-downloads", label: "My downloads" },
+  { href: "/beatstore/licensing", label: "Licensing" },
+  { href: "/beatstore/my-downloads", label: "My downloads" },
 ]
 export default function Navbar() {
   const path = usePathname()
@@ -79,14 +79,14 @@ export default function Navbar() {
           </nav>
           <div className="nav-actions">
             <Link
-              href="/favorites"
+              href="/beatstore/favorites"
               className="icon-button nav-saved"
               aria-label="Saved beats"
             >
               <Heart size={20} />
             </Link>
             <Link
-              href="/cart"
+              href="/beatstore/cart"
               className="nav-cart"
               aria-label={"Cart, " + count + " items"}
             >
@@ -115,9 +115,9 @@ export default function Navbar() {
         >
           {[
             ...links,
-            { href: "/favorites", label: "Saved beats" },
-            { href: "/faq", label: "Help & FAQs" },
-            { href: "/contact", label: "Contact the producer" },
+            { href: "/beatstore/favorites", label: "Saved beats" },
+            { href: "/beatstore/faq", label: "Help & FAQs" },
+            { href: "/beatstore/contact", label: "Contact the producer" },
           ].map((link) => (
             <Link
               href={link.href}

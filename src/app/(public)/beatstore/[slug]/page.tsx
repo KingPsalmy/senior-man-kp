@@ -177,7 +177,7 @@ export default function BeatDetailPage() {
               <h2>A license for every stage</h2>
               <div>
                 {tiers.map((t) => (
-                  <Link href="/licensing" key={t.value}>
+                  <Link href="/beatstore/licensing" key={t.value}>
                     <span className="eyebrow">{t.label}</span>
                     <strong>
                       {money(

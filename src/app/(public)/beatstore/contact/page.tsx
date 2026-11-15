@@ -87,7 +87,7 @@ export default function ContactPage() {
               </a>
             ))}
           </div>
-          <Link className="text-link" href="/faq">
+          <Link className="text-link" href="/beatstore/faq">
             Find a quick answer in the FAQ
             <ArrowUpRight size={16} />
           </Link>

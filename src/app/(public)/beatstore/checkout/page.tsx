@@ -167,7 +167,7 @@ export default function CheckoutPage() {
         metadata: { checkout: order.checkout },
         callback: (result: { reference: string }) => {
           router.push(
-            "/success?reference=" +
+            "/beatstore/success?reference=" +
               encodeURIComponent(result.reference) +
               "&email=" +
               encodeURIComponent(normalizedEmail),
@@ -876,7 +876,7 @@ export default function CheckoutPage() {
               </button>
 
               <Link
-                href="/cart"
+                href="/beatstore/cart"
                 style={{
                   display: "block",
                   textAlign: "center",

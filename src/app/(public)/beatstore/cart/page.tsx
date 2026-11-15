@@ -173,7 +173,7 @@ export default function CartPage() {
                 </div>
               </dl>
               <Link
-                href="/checkout"
+                href="/beatstore/checkout"
                 className={
                   "button primary full-width" + (busy ? " disabled" : "")
                 }
@@ -188,7 +188,7 @@ export default function CartPage() {
               <p className="muted">
                 Secure payment via Paystack Your download link arrives by email
               </p>
-              <Link href="/licensing" className="text-link">
+              <Link href="/beatstore/licensing" className="text-link">
                 Compare license terms
               </Link>
             </aside>

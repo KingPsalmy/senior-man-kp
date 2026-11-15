@@ -40,14 +40,14 @@ export default function Footer() {
           <div>
             <h3>Explore</h3>
             <Link href="/beatstore/beats">Beat catalog</Link>
-            <Link href="/licensing">License options</Link>
-            <Link href="/favorites">Saved beats</Link>
+            <Link href="/beatstore/licensing">License options</Link>
+            <Link href="/beatstore/favorites">Saved beats</Link>
           </div>
           <div>
             <h3>We’re here to help</h3>
-            <Link href="/my-downloads">My downloads</Link>
-            <Link href="/faq">Common questions</Link>
-            <Link href="/contact">
+            <Link href="/beatstore/my-downloads">My downloads</Link>
+            <Link href="/beatstore/faq">Common questions</Link>
+            <Link href="/beatstore/contact">
               Contact <ArrowUpRight size={13} />
             </Link>
           </div>
@@ -81,8 +81,8 @@ export default function Footer() {
           © {new Date().getFullYear()} Senior Man KP
           </span>
           <div>
-            <Link href="/terms">Terms of use</Link>
-            <Link href="/privacy">Privacy</Link>
+            <Link href="/beatstore/terms">Terms of use</Link>
+            <Link href="/beatstore/privacy">Privacy</Link>
           </div>
           <span>Made for your next record</span>
         </div>

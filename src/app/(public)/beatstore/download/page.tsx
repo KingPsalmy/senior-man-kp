@@ -291,7 +291,7 @@ function DownloadContent() {
               Browse More Beats
             </Link>
             <a
-              href="/licensing"
+              href="/beatstore/licensing"
               style={{
                 flex: 1,
                 padding: "12px",

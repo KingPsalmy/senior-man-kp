@@ -22,7 +22,7 @@ export function purchaseConfirmationEmail({
   downloadToken,
   suggestedBeats = [],
 }: PurchaseConfirmationParams) {
-  const downloadUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/download?token=${downloadToken}`
+  const downloadUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/beatstore/download?token=${downloadToken}`
   const licenseLabel = licenseType.charAt(0).toUpperCase() + licenseType.slice(1)
 
   const subject = `Your beat is ready — ${escapeHtml(beatTitle)} 🎧`

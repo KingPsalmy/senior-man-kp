@@ -11,7 +11,7 @@ type AbandonedCartReminderParams = {
 }
 
 export function abandonedCartReminderEmail({ items, total }: AbandonedCartReminderParams) {
-  const checkoutUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/checkout`
+  const checkoutUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/beatstore/checkout`
 
   const subject = items.length === 1
     ? `You left ${items[0].title} in your cart`

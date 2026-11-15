@@ -149,7 +149,7 @@ export function LicenseDialog({
           </label>
         ))}
       </div>
-      <Link className="text-link" href="/licensing">
+      <Link className="text-link" href="/beatstore/licensing">
         Compare license terms <ArrowUpRight size={15} />
       </Link>
       {error && (
@@ -162,7 +162,7 @@ export function LicenseDialog({
           <span role="status">
             <Check size={17} /> Added to your cart
           </span>
-          <Link href="/cart" className="button primary">
+          <Link href="/beatstore/cart" className="button primary">
             View cart <ShoppingBag size={17} />
           </Link>
         </div>

@@ -116,7 +116,7 @@ export default function HomePage() {
             <Link href="/beatstore/beats" className="button primary">
               Explore the beats <ArrowUpRight size={20} />
             </Link>
-            <Link href="/licensing" className="text-link">
+            <Link href="/beatstore/licensing" className="text-link">
               Find your license <ArrowRight size={16} />
             </Link>
           </div>
@@ -277,14 +277,14 @@ export default function HomePage() {
               icon: SlidersHorizontal,
               title: "Make it your own",
               text: "Pick a license that matches the way you want to release",
-              link: "/licensing",
+              link: "/beatstore/licensing",
               cta: "Compare licenses",
             },
             {
               icon: ArrowDown,
               title: "Download & create",
               text: "Pay securely and open your private download link from your email",
-              link: "/my-downloads",
+              link: "/beatstore/my-downloads",
               cta: "Access your downloads",
             },
           ].map((item, i) => (

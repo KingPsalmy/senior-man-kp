@@ -284,7 +284,7 @@ export default function MyDownloadsPage() {
               {error}
             </p>
           )}
-          <a className="text-link" href="/contact">
+          <a className="text-link" href="/beatstore/contact">
             Need help finding your receipt?
           </a>
         </aside>

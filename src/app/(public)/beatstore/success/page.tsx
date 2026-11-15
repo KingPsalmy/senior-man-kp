@@ -609,8 +609,8 @@ function SuccessContent() {
               }}
             >
               Access your downloads anytime at{" "}
-              <Link href="/my-downloads" style={{ color: "var(--gold)" }}>
-                /my-downloads
+              <Link href="/beatstore/my-downloads" style={{ color: "var(--gold)" }}>
+                /beatstore/my-downloads
               </Link>{" "}
               through your receipt link or with your email and payment reference
             </p>

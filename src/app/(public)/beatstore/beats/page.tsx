@@ -120,7 +120,7 @@ function Catalog({ initial }: { initial: Record<string, string> }) {
         title="Find your next sound"
         description="Preview original beats and find the sound for your next release"
       >
-        <Link href="/licensing" className="intro-note">
+        <Link href="/beatstore/licensing" className="intro-note">
           <span>YOUR SOUND · YOUR LICENSE</span>
           <strong>Not sure which license?</strong>
           <small>

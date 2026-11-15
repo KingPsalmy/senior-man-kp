@@ -87,7 +87,7 @@ export default function FAQPage() {
           <div className="surface-panel">
             <h3>Still have a question?</h3>
             <p className="muted">Let’s figure it out together</p>
-            <Link className="text-link" href="/contact">
+            <Link className="text-link" href="/beatstore/contact">
               Get in touch
               <ArrowUpRight size={16} />
             </Link>
