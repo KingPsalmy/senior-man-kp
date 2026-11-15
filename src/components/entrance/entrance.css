@@ -25,10 +25,12 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 50%;
+  width: 50.15%;
   z-index: 1;
   background-image: var(--stage-drapes);
-  background-size: 200% 100%;
+  /* Sample the velvet at the top sides of the photograph, so closing the
+     panels doesn't bring the photographed stage into the fabric. */
+  background-size: 480% 320%;
   background-repeat: no-repeat;
   /* Match the site's forest-green palette while retaining the fabric detail. */
   filter: grayscale(1) sepia(.7) hue-rotate(65deg) saturate(.65) brightness(.95);
@@ -38,14 +40,13 @@
   left: 0;
   background-position: left top;
   transform-origin: left top;
-  /* Follow the photographed fabric and gold fringe, leaving the portrait visible. */
-  clip-path: polygon(0 0, 74% 0, 70% 8%, 64% 16%, 58% 24%, 50% 31%, 38% 39%, 22% 46%, 10% 51%, 14% 57%, 18% 65%, 22% 75%, 26% 84%, 30% 92%, 46% 100%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 99% 10%, 97% 22%, 94% 36%, 89% 52%, 83% 68%, 75% 84%, 66% 100%, 0 100%);
 }
 .stage-curtain-right {
   right: 0;
   background-position: right top;
   transform-origin: right top;
-  clip-path: polygon(32% 0, 100% 0, 100% 100%, 62% 100%, 86% 92%, 90% 84%, 94% 75%, 96% 65%, 96% 57%, 90% 51%, 76% 46%, 62% 39%, 52% 31%, 44% 24%, 38% 16%, 34% 8%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 34% 100%, 25% 84%, 17% 68%, 11% 52%, 6% 36%, 3% 22%, 1% 10%);
 }
 .stage-light {
   position: absolute;
@@ -60,36 +61,56 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  gap: 42px;
-  padding: 32px;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: var(--stage-viewport-height);
+  box-sizing: border-box;
+  padding: 24px 24px max(40px, calc(var(--stage-viewport-height) * .08), calc(env(safe-area-inset-bottom) + 24px));
   text-align: center;
   transition: opacity .35s ease, transform .6s ease;
 }
-.stage-invitation h1 { margin: 0; }
-.stage-invitation h1 img { width: 104px; height: 80px; object-fit: contain; filter: drop-shadow(0 4px 16px #0008); }
+.stage-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .stage-enter {
   display: inline-flex;
   align-items: center;
   gap: 24px;
   min-height: 52px;
-  padding: 10px 0;
-  border-bottom: 1px solid #d6b87588;
-  color: #eed59c;
+  padding: 12px 6px;
+  border-bottom: 1px solid #eed59c;
+  color: #ffe2a1;
+  background: radial-gradient(ellipse, #070a09e6, #070a0900 75%);
+  text-shadow: 0 2px 8px #000, 0 0 18px #000;
   font-family: 'Barlow', sans-serif;
   font-size: 18px;
+  font-weight: 600;
   letter-spacing: .04em;
   text-decoration: none;
+  animation: stage-link-invite 3s ease-in-out infinite;
 }
 .stage-enter svg {
   flex-shrink: 0;
   transition: transform .2s ease;
-  animation: stage-arrow-invite 2.4s ease-in-out 2;
+  animation: stage-arrow-invite 2.4s ease-in-out infinite;
+}
+@keyframes stage-link-invite {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 @keyframes stage-arrow-invite {
   0%, 60%, 100% { transform: translateX(0); }
   30% { transform: translateX(6px); }
 }
 .stage-enter:hover { color: #fff4d8; border-color: #fff4d8; }
+.stage-enter:hover, .stage-enter:focus-visible { animation-play-state: paused; }
 .stage-enter:hover svg, .stage-enter:focus-visible svg { animation: none; transform: translateX(5px); }
 .stage-enter:focus-visible { outline: 2px solid #eed59c; outline-offset: 10px; }
 .stage-transition { position: fixed; inset: 0; z-index: 10000; overflow: hidden; }
@@ -129,24 +150,19 @@
     background-image: linear-gradient(180deg, #070a0926 15%, #070a0914 42%, #070a09eb 100%), var(--stage-photo);
     background-position: 47% center;
   }
-  .stage-invitation {
-    width: 100%;
-    min-height: var(--stage-viewport-height);
-    justify-content: space-between;
-    gap: 40px;
-    padding: 32px 24px 40px;
-    padding: max(32px, 7vh, env(safe-area-inset-top)) 24px max(40px, 8vh, calc(env(safe-area-inset-bottom) + 24px));
-    padding: max(32px, 7svh, env(safe-area-inset-top)) 24px max(40px, 8svh, calc(env(safe-area-inset-bottom) + 24px));
+  .stage-curtain-left {
+    clip-path: polygon(0 0, 100% 0, 98% 8%, 92% 20%, 80% 34%, 66% 50%, 48% 70%, 30% 100%, 0 100%);
   }
-  .stage-invitation h1 img { width: 94px; height: 72px; }
+  .stage-curtain-right {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 70% 100%, 52% 70%, 34% 50%, 20% 34%, 8% 20%, 2% 8%);
+  }
   .stage-enter {
     font-size: 16px;
     gap: 18px;
   }
 }
 @media (max-width: 600px) and (max-height: 500px) {
-  .stage-invitation { padding-block: 20px; gap: 24px; }
-  .stage-invitation h1 img { width: 72px; height: 55px; }
+  .stage-invitation { padding-block: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-entrance *, .stage-entrance *::before { transition: none; animation: none; }

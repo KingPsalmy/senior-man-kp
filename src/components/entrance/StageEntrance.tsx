@@ -29,7 +29,7 @@ function StageScene({ opening = false, onEnter, onPhotoAnimationEnd }: {
       <div className="stage-curtain stage-curtain-right" aria-hidden="true" />
       <div className="stage-light" aria-hidden="true" />
       <div className="stage-invitation">
-        <h1><img src={mediaAssets["logo-white"]} alt="Senior Man KP" width="104" height="80" /></h1>
+        <h1 className="stage-title">Senior Man KP</h1>
         {opening ? <span className="stage-enter">{invitation}</span> : (
           <Link href="/beatstore" className="stage-enter" aria-label="Click here to continue to the Beat Store" onClick={onEnter}>
             {invitation}
