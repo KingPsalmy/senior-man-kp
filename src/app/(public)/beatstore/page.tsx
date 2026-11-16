@@ -231,8 +231,8 @@ export default function HomePage() {
           <p className="eyebrow">More room to create</p>
           <h2>Build your next project</h2>
           <p>
-            Choose three beats in the same license tier The lowest-priced one is
-            on us
+            Buy 2 beats and get 1 free in the same license tier Add all three to
+            your cart and the lowest-priced one is on us
           </p>
         </div>
         <Link href="/beatstore/beats" className="button primary">

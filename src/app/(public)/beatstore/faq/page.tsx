@@ -21,7 +21,7 @@ const questions = [
   [
     "Licensing",
     "How does the bundle offer work?",
-    "For every three beats in the same license tier, the lowest-priced eligible beat is free The saving is calculated automatically in your cart",
+    "Buy 2 beats and get 1 free in the same license tier After adding two, choose a third beat in that tier The lowest-priced of the three is free, automatically Mixed tiers do not qualify together",
   ],
   [
     "Licensing",

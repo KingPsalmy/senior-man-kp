@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { NextRequest } from "next/server"
-import { prepareAudioUpload } from "../src/lib/upload-path"
+import { prepareAudioUpload, validateStemsArchive } from "../src/lib/upload-path"
 
 process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.invalid"
 process.env.SUPABASE_SERVICE_ROLE_KEY = "test-placeholder"
@@ -9,6 +9,12 @@ process.env.R2_ENDPOINT = "https://storage.example.invalid"
 process.env.R2_ACCESS_KEY_ID = "test-placeholder"
 process.env.R2_SECRET_ACCESS_KEY = "test-placeholder"
 process.env.R2_BUCKET_NAME = "test-bucket"
+
+test("stems upload detects a RAR renamed to ZIP before uploading", async () => {
+  await validateStemsArchive(new Blob([new Uint8Array([0x50, 0x4b, 3, 4, 0, 0])]))
+  await assert.rejects(validateStemsArchive(new Blob(["Rar!\x1a\x07"])), /Renaming a RAR/)
+  await assert.rejects(validateStemsArchive(new Blob([])), /ZIP archive/)
+})
 
 test("audio uploads accept ordinary filenames and produce unique safe storage keys", () => {
   for (const filename of ["Afro & Soul + mix (final).WAV", "Àṣẹ — mix #2.wav", "🎵.wav", "x".repeat(300) + ".wav"]) {

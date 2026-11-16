@@ -165,6 +165,10 @@ button:disabled {
   background: #2c1d19;
   color: #ffb9a8;
 }
+.bundle-notice { display: flex; flex-direction: column; gap: 8px; color: var(--gold); background: #d6b8750d; border-color: #d6b87555; }
+.bundle-notice > span { color: var(--text-secondary); font-size: 13px; }
+.dialog-actions { flex-wrap: wrap; }
+.dialog-actions .bundle-notice { flex-basis: 100%; margin: 0; }
 .empty-panel {
   padding: 70px 28px;
   border: 1px dashed var(--border-dim);
@@ -1113,7 +1117,8 @@ button:disabled {
   border-radius: 14px;
   width: min(520px, calc(100% - 32px));
   padding: 30px;
-  max-height: 90dvh;
+  --dialog-max-height: 90vh;
+  max-height: var(--dialog-max-height);
   overflow: auto;
   margin: auto;
   box-shadow: 0 30px 100px #0009;
@@ -1122,6 +1127,7 @@ button:disabled {
   background: #020604b8;
   backdrop-filter: blur(6px);
 }
+@supports (height: 100dvh) { .kp-dialog { --dialog-max-height: 90dvh; } }
 .dialog-top {
   display: flex;
   align-items: center;

@@ -48,6 +48,7 @@ export default function FloatingPlayer() {
 
   const audioRef = useRef<HTMLAudioElement>(null)
   const [isSeeking, setIsSeeking] = useState(false)
+  const [mobileExpanded, setMobileExpanded] = useState(false)
   const isSeekingRef = useRef(false)
   const lastVolume = useRef(0.8)
 
@@ -215,7 +216,7 @@ export default function FloatingPlayer() {
         />
       )}
 
-      <div className="fp">
+      <div className={"fp" + (mobileExpanded ? " fp-expanded" : "")}>
         {/* Mobile seek line (hidden on desktop) */}
         <div
           className="fp-seek"
@@ -238,7 +239,7 @@ export default function FloatingPlayer() {
           </div>
         </div>
 
-        <MobilePlayer beat={beat} onToggle={handleToggle} onSeek={(seconds) => {
+        <MobilePlayer beat={beat} onToggle={handleToggle} onExpandedChange={setMobileExpanded} onSeek={(seconds) => {
           if (audioRef.current) audioRef.current.currentTime = seconds
           setProgress(seconds)
         }} />

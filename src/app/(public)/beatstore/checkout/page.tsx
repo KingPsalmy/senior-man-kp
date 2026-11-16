@@ -8,13 +8,7 @@ import Navbar from "@/components/layout/Navbar"
 import Link from "next/link"
 import { getCart, LicenseType } from "@/lib/cart"
 import { calculateDiscount, itemPrice } from "@/lib/discount"
-
-const LICENSE_PRICES: Record<LicenseType, number> = {
-  basic: 30000,
-  premium: 70000,
-  unlimited: 120000,
-  exclusive: 180000,
-}
+import { loadPaystack } from "@/lib/paystack"
 
 function genreColor(genre: string) {
   const map: Record<string, string> = {
@@ -77,10 +71,7 @@ export default function CheckoutPage() {
             beat_id: item.beat_id,
             title: item.beats?.title,
             license_type: selectedLicenses[item.beat_id] || item.license_type,
-            price:
-              LICENSE_PRICES[
-                selectedLicenses[item.beat_id] || item.license_type
-              ],
+            price: itemPrice({ ...item, license_type: selectedLicenses[item.beat_id] || item.license_type }),
           })),
           subtotal,
           discount,
@@ -116,11 +107,9 @@ export default function CheckoutPage() {
       const normalizedEmail = form.email.trim().toLowerCase()
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
         throw new Error("Please enter a valid email address")
-      const PaystackPop = (window as any).PaystackPop
-      if (!PaystackPop)
-        throw new Error(
-          "Payment system is still loading Please try again shortly",
-        )
+      const PaystackPop = await loadPaystack()
+      const publicKey = process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY
+      if (!publicKey) throw new Error("Payments are temporarily unavailable Please try again later")
       const response = await fetch("/api/checkout/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -158,14 +147,15 @@ export default function CheckoutPage() {
           "A price has changed Please review the updated total and try again",
         )
       }
-      const handler = PaystackPop.setup({
-        key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY,
+      const handler = new PaystackPop()
+      handler.newTransaction({
+        key: publicKey,
         email: normalizedEmail,
         amount: Math.round(order.total * 100),
         currency: "NGN",
-        ref: order.reference,
+        reference: order.reference,
         metadata: { checkout: order.checkout },
-        callback: (result: { reference: string }) => {
+        onSuccess: (result: { reference: string }) => {
           router.push(
             "/beatstore/success?reference=" +
               encodeURIComponent(result.reference) +
@@ -173,9 +163,12 @@ export default function CheckoutPage() {
               encodeURIComponent(normalizedEmail),
           )
         },
-        onClose: () => setPaying(false),
+        onCancel: () => setPaying(false),
+        onError: () => {
+          setError("Payment could not start Please check your connection and try again")
+          setPaying(false)
+        },
       })
-      handler.openIframe()
     } catch (error) {
       setError(
         error instanceof Error

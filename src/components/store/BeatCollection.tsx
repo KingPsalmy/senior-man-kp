@@ -17,7 +17,8 @@ import {
 } from "lucide-react"
 import { usePlayerStore } from "@/store/playerStore"
 import { useFavoritesStore } from "@/store/favoritesStore"
-import { addToCart, type LicenseType } from "@/lib/cart"
+import { addToCart, getCart, type LicenseType } from "@/lib/cart"
+import { bundleReadyTiers } from "@/lib/discount"
 
 export type CatalogBeat = {
   id: string
@@ -69,14 +70,17 @@ export const tiers: { value: LicenseType; label: string; detail: string }[] = [
 export function LicenseDialog({
   beat,
   onClose,
+  initialLicense = "basic",
 }: {
   beat: CatalogBeat
   onClose: () => void
+  initialLicense?: LicenseType
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [license, setLicense] = useState<LicenseType>("basic")
+  const [license, setLicense] = useState<LicenseType>(initialLicense)
   const [state, setState] = useState<"idle" | "saving" | "added">("idle")
   const [error, setError] = useState("")
+  const [freeBeatReady, setFreeBeatReady] = useState(false)
   useEffect(() => {
     const element = dialog.current
     element?.showModal()
@@ -93,6 +97,8 @@ export function LicenseDialog({
     try {
       const result = await addToCart(beat.id, license)
       if (result?.error) throw new Error(result.error)
+      const cart = await getCart().catch(() => []) as { beat_id: string; license_type: LicenseType }[]
+      setFreeBeatReady(bundleReadyTiers(cart).includes(license))
       setState("added")
     } catch {
       setError("We couldn’t add this beat Please try again")
@@ -162,6 +168,13 @@ export function LicenseDialog({
           <span role="status">
             <Check size={17} /> Added to your cart
           </span>
+          {freeBeatReady && (
+            <div className="notice bundle-notice" role="status">
+              <strong>Your next {license.charAt(0).toUpperCase() + license.slice(1)} beat is on the house</strong>
+              <span>Choose a third beat in the same license tier The lowest-priced of the three is free</span>
+              <Link className="text-link" href={`/beatstore/beats?license=${license}`} onClick={onClose}>Choose your free beat <ArrowUpRight size={16} /></Link>
+            </div>
+          )}
           <Link href="/beatstore/cart" className="button primary">
             View cart <ShoppingBag size={17} />
           </Link>
@@ -189,10 +202,14 @@ export function BeatCard({
   beat,
   queue,
   compact = false,
+  initialLicense = "basic",
+  eagerCover = false,
 }: {
   beat: CatalogBeat
   queue?: CatalogBeat[]
   compact?: boolean
+  initialLicense?: LicenseType
+  eagerCover?: boolean
 }) {
   const currentBeat = usePlayerStore((s) => s.currentBeat)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
@@ -240,7 +257,7 @@ export function BeatCard({
           tabIndex={-1}
         >
           {beat.cover_url ? (
-            <CoverImage src={beat.cover_url} alt="" loading="lazy" />
+            <CoverImage src={beat.cover_url} alt="" loading={eagerCover ? "eager" : "lazy"} />
           ) : (
             <div className="cover-placeholder">
               <Music2 size={36} />
@@ -319,7 +336,7 @@ export function BeatCard({
         </p>
       )}
       {licenseOpen && (
-        <LicenseDialog beat={beat} onClose={() => setLicenseOpen(false)} />
+        <LicenseDialog beat={beat} initialLicense={initialLicense} onClose={() => setLicenseOpen(false)} />
       )}
     </article>
   )

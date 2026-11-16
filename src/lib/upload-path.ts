@@ -1,5 +1,12 @@
-// Normalize display filenames into private storage keys without rejecting
-// ordinary punctuation or non-ASCII characters in a musician's filename.
+// Catch accidental format mismatches in the admin UI before uploading.
+export async function validateStemsArchive(file: Blob) {
+  const header = new Uint8Array(await file.slice(0, 4).arrayBuffer())
+  const isZip = header[0] === 0x50 && header[1] === 0x4b &&
+    ((header[2] === 3 && header[3] === 4) || (header[2] === 5 && header[3] === 6) || (header[2] === 7 && header[3] === 8))
+  if (!isZip) throw new Error("Compress your stems into a ZIP archive Renaming a RAR file to ZIP does not convert it")
+}
+
+// Normalize display filenames without rejecting punctuation or non-ASCII names.
 export function prepareAudioUpload(folder: "wavs" | "stems", title: string, filename: string) {
   const extension = folder === "wavs" ? "wav" : "zip"
   if (!filename.toLowerCase().endsWith("." + extension)) {

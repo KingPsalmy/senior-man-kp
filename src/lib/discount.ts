@@ -8,6 +8,10 @@ export function itemPrice(item: CartItem): number {
   if (!Number.isFinite(price) || price <= 0 || !Number.isSafeInteger(Math.round(price * 100))) throw new Error("Invalid price")
   return Math.round(price * 100) / 100
 }
+export function bundleReadyTiers(items: Pick<CartItem, "beat_id" | "license_type">[]) {
+  return LICENSES.filter(license => new Set(items.filter(item => item.license_type === license).map(item => item.beat_id)).size % 3 === 2)
+}
+
 export function calculateDiscount(items: CartItem[]) {
   const freeItems: string[] = []
   for (const license of LICENSES) {

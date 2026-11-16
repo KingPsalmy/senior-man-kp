@@ -13,15 +13,17 @@ function time(value: number) {
   return `${Math.floor(value / 60)}:${Math.floor(value % 60).toString().padStart(2, "0")}`
 }
 
-export default function MobilePlayer({ beat, onToggle, onSeek }: {
+export default function MobilePlayer({ beat, onToggle, onSeek, onExpandedChange }: {
   beat: PlayerBeat
   onToggle: () => void
   onSeek: (seconds: number) => void
+  onExpandedChange: (expanded: boolean) => void
 }) {
   const { isPlaying, next, prev, shuffleEnabled, toggleShuffle, repeatMode,
     cycleRepeat, progress, duration, autoplayBlocked, playbackError } = usePlayerStore()
   const { favorited, toggle: toggleFavorite } = useFavorite(String(beat.id))
   const [expanded, setExpanded] = useState(false)
+  useEffect(() => { onExpandedChange(expanded) }, [expanded, onExpandedChange])
   const root = useRef<HTMLDivElement>(null)
   const expandButton = useRef<HTMLButtonElement>(null)
   const repeatLabel = `Repeat ${repeatMode} — switch to ${repeatMode === "off" ? "repeat all" : repeatMode === "all" ? "repeat one" : "repeat off"}`

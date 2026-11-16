@@ -1,4 +1,7 @@
 import Navbar from "@/components/layout/Navbar"
+import { pageMetadata } from "@/lib/site-metadata"
+
+export const metadata = pageMetadata("Privacy Policy", "How the Beat Store handles checkout details, guest carts, payments and download access", "/beatstore/privacy")
 
 export default function PrivacyPage() {
   return (
@@ -46,29 +49,29 @@ export default function PrivacyPage() {
               marginBottom: "48px",
             }}
           >
-            Last updated: January 2025
+            Last updated: 16 November 2026
           </p>
 
           {[
             {
               title: "Information We Collect",
-              body: "We collect your email address at checkout to deliver your purchased files and license agreements We also generate an anonymous guest ID stored in your browser to persist your cart and favorites across sessions We do not collect passwords, payment card numbers, or any sensitive financial information — payments are processed securely by Paystack",
+              body: "At checkout we collect your legal name, artist name and email address for your purchase and license We keep order details, selected beats and licenses, payment references and payment status We also process your cart, favorites, contact messages and technical information used to secure requests You do not need a customer account or password Paystack processes payment details; we do not store your card number",
             },
             {
               title: "How We Use Your Information",
-              body: "Your email is used to deliver purchase receipts, download links, and license agreements We may also use it to notify you when a beat you favorited becomes unavailable or has been sold exclusively We do not sell, rent, or share your personal information with third parties for marketing purposes",
+              body: "We use these details to process payments, issue licenses, deliver receipts and download access, recover purchases and respond to support requests Checkout details may be saved before payment so an incomplete checkout can be followed up by email We may send service messages about purchases, license upgrades or a previously licensed beat being sold exclusively We do not sell or rent your personal information for marketing",
             },
             {
               title: "Cookies & Local Storage",
-              body: "We use browser localStorage and cookies to store your guest ID, which powers your cart and favorites No tracking cookies or third-party advertising cookies are used",
+              body: "An essential signed guest cookie links your browser to your cart and favorites Local browser storage remembers listening history Clearing browser data may remove that browsing continuity but does not cancel completed purchases Payment providers may use their own cookies under their privacy policies",
             },
             {
               title: "Payment Processing",
-              body: "All payments are processed by Paystack We never store your card details Paystack's privacy policy applies to all payment transactions",
+              body: "Paystack processes payments and returns transaction information needed to verify your order We use hosting, database, file storage and email providers, including Vercel, Supabase, Cloudflare and Resend, to operate the store Google Fonts supplies fonts These providers may process relevant information outside your country Their own privacy policies apply to their services",
             },
             {
               title: "Data Retention",
-              body: "Order records are retained for accounting and legal compliance. You may request deletion of your personal data by emailing contact@seniormankp.com.",
+              body: "We retain order and license records to provide purchase access, handle support and meet accounting or legal requirements Other data is retained as needed for the service and security You may request access, correction or deletion by emailing contact@seniormankp.com We may need to verify your request and retain records that are still required for those purposes",
             },
             {
               title: "Contact",

@@ -8,7 +8,7 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { supabase } from "@/lib/supabase/client"
-import { prepareAudioUpload } from "@/lib/upload-path"
+import { prepareAudioUpload, validateStemsArchive } from "@/lib/upload-path"
 
 const genres = ["Afrobeat", "Afro Fusion", "Afro-Soul", "Afropop", "Amapiano", "Trap", "Drill", "R&B", "Hip-Hop", "Dancehall", "Reggae", "Highlife", "Fuji", "Gospel", "Alternative", "Pop", "Soul", "Lo-Fi", "House", "EDM", "Jersey Club", "UK Afroswing", "Afro House", "Piano Fusion", "Neo Soul"]
 const moods = ["Dark", "Euphoric", "Melancholic", "Energetic", "Romantic", "Chill", "Soulful", "Emotional", "Happy", "Uplifting", "Inspirational", "Reflective", "Dreamy", "Smooth", "Groovy", "Luxury", "Sexy", "Confident", "Aggressive", "Epic", "Cinematic", "Party", "Rave", "Spiritual", "Hopeful", "Nostalgic", "Motivational", "Passionate", "Intimate", "Triumphant"]
@@ -178,6 +178,7 @@ export default function AdminBeatsPage() {
 
   async function uploadToR2(file: File, folder: "wavs" | "stems", slug: string) {
     const { path, contentType } = prepareAudioUpload(folder, slug, file.name)
+    if (folder === "stems") await validateStemsArchive(file)
     const token = await getAuthToken()
     const presignRes = await fetch("/api/admin/upload-stems", {
       method: "POST",
@@ -567,7 +568,7 @@ export default function AdminBeatsPage() {
                     { key: "cover" as const, label: "Cover Art", accept: "image/*", hint: "JPG, PNG — Square recommended" },
                     { key: "preview" as const, label: "Preview Audio", accept: "audio/*", hint: "MP3 — Watermarked version" },
                     { key: "wav" as const, label: "WAV File (Private)", accept: "audio/wav,.wav", hint: "WAV — Uploaded to R2" },
-                    { key: "stems" as const, label: "Stems ZIP (Private)", accept: ".zip,.rar", hint: "ZIP — Uploaded to R2" },
+                    { key: "stems" as const, label: "Stems ZIP (Private)", accept: ".zip", hint: "ZIP — Uploaded to R2" },
                   ]).map((f) => (
                     <div key={f.key} style={{ marginBottom: "16px" }}>
                       <label style={labelStyle}>{f.label}</label>
@@ -705,7 +706,7 @@ export default function AdminBeatsPage() {
                       { key: "cover" as const, label: "Cover Art", accept: "image/*", current: editBeat.cover_url },
                       { key: "preview" as const, label: "Preview MP3", accept: "audio/*", current: editBeat.preview_url },
                       { key: "wav" as const, label: "WAV File", accept: "audio/wav,.wav", current: editBeat.wav_url },
-                      { key: "stems" as const, label: "Stems ZIP", accept: ".zip,.rar", current: editBeat.stems_url },
+                      { key: "stems" as const, label: "Stems ZIP", accept: ".zip", current: editBeat.stems_url },
                     ]).map((f) => (
                       <div key={f.key} style={fileRowStyle(!!editFiles[f.key])}>
                         <div style={{ flex: 1, minWidth: 0 }}>

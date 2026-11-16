@@ -16,7 +16,7 @@ import {
   updateCartLicense,
   type LicenseType,
 } from "@/lib/cart"
-import { calculateDiscount, itemPrice } from "@/lib/discount"
+import { bundleReadyTiers, calculateDiscount, itemPrice } from "@/lib/discount"
 type Entry = { beat_id: string; license_type: LicenseType; beats: CatalogBeat }
 export default function CartPage() {
   const [items, setItems] = useState<Entry[]>([]),
@@ -53,6 +53,7 @@ export default function CartPage() {
     }
   }
   const { subtotal, discount, total, freeItems } = calculateDiscount(items)
+  const readyTiers = bundleReadyTiers(items)
   return (
     <main>
       <Navbar />
@@ -84,14 +85,21 @@ export default function CartPage() {
         ) : (
           <div className="order-layout">
             <section className="cart-lines">
-              {items.map((item) => (
+              {readyTiers.map(tier => (
+                <p key={tier} className="notice bundle-notice" role="status">
+                  Your next {tier.charAt(0).toUpperCase() + tier.slice(1)} beat is on the house
+                  <span>Add one more beat in this license tier to unlock your free beat</span>
+                  <Link className="text-link" href={`/beatstore/beats?license=${tier}`}>Choose your free beat <ArrowUpRight size={16} /></Link>
+                </p>
+              ))}
+              {items.map((item, index) => (
                 <article className="cart-line" key={item.beat_id}>
                   <Link
                     href={item.beats ? "/beatstore/" + item.beats.slug : "/beatstore/beats"}
                     className="cart-art"
                   >
                     {item.beats?.cover_url ? (
-                      <CoverImage sizes="80px" src={item.beats.cover_url} alt="" />
+                      <CoverImage sizes="80px" src={item.beats.cover_url} alt="" loading={index < 2 ? "eager" : "lazy"} />
                     ) : (
                       <Music2 />
                     )}
@@ -149,7 +157,7 @@ export default function CartPage() {
                 <ArrowUpRight size={16} />
               </Link>
               <p className="notice">
-                Build a bundle: every 3 beats in the same license tier include
+                Buy 2, get 1 free: add 3 beats in the same license tier to get
                 the lowest-priced beat free Applied automatically
               </p>
             </section>

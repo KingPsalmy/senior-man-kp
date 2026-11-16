@@ -14,14 +14,13 @@ const licenses = [
     popular: false,
     tag: null as string | null,
     features: [
-      "MP3 & WAV files",
+      "WAV file",
       "One commercial song",
       "Streaming on all major platforms",
       "YouTube monetization",
       "Social media usage",
       "Live performances",
     ],
-    bulkDeal: "Buy 3 Beats, Get 1 FREE" as string | null,
     ctaStyle: "outline",
   },
 
@@ -32,7 +31,7 @@ const licenses = [
     popular: true,
     tag: "POPULAR" as string | null,
     features: [
-      "MP3, WAV & full stems",
+      "WAV & full stems",
       "One commercial song",
       "Streaming & global distribution",
       "Unlimited music videos",
@@ -40,8 +39,6 @@ const licenses = [
       "Online commercial promotion",
       "Live performances",
     ],
-
-    bulkDeal: "Buy 3 Beats, Get 1 Basic Beat FREE" as string | null,
     ctaStyle: "filled",
   },
   {
@@ -51,7 +48,7 @@ const licenses = [
     popular: false,
     tag: "BEST VALUE" as string | null,
     features: [
-      "MP3, WAV & full stems",
+      "WAV & full stems",
       "One commercial song",
       "Streaming & global distribution",
       "Unlimited music videos",
@@ -60,8 +57,6 @@ const licenses = [
       "Physical distribution",
       "Live performances",
     ],
-
-    bulkDeal: "Buy 3 Beats, Get 1 Unlimited Beat FREE" as string | null,
     ctaStyle: "outline",
   },
   {
@@ -71,7 +66,7 @@ const licenses = [
     popular: false,
     tag: null as string | null,
     features: [
-      "MP3, WAV & full stems",
+      "WAV & full stems",
       "Full commercial exploitation rights",
       "Streaming, video, radio & TV",
       "Film, documentary & advertising",
@@ -80,8 +75,6 @@ const licenses = [
       "Direct producer access",
       "Beat modifications & collaboration",
     ],
-
-    bulkDeal: "Buy 3 Exclusives, Get 1 Exclusive FREE" as string | null,
     ctaStyle: "gold",
   },
 ]
@@ -95,7 +88,7 @@ Non-Exclusive License
 
 RIGHTS GRANTED
 Licensee may:
-- Receive MP3 and WAV files of the Instrumental.
+- Receive the WAV file of the Instrumental.
 - Create and commercially release one (1) new Song.
 - Monetize the Song on digital streaming platforms.
 - Distribute the Song through Spotify, Apple Music, Audiomack, Boomplay, YouTube Music, Deezer, and similar services.
@@ -128,7 +121,7 @@ Non-Exclusive License
 
 RIGHTS GRANTED
 Licensee may:
-- Receive MP3, WAV, and Stem files.
+- Receive WAV and Stem files.
 - Create and commercially release one (1) new Song.
 - Monetize the Song worldwide.
 - Distribute the Song through all major digital streaming platforms.
@@ -161,7 +154,7 @@ Non-Exclusive Unlimited License
 
 RIGHTS GRANTED
 Licensee may:
-- Receive MP3, WAV, and Stem files.
+- Receive WAV and Stem files.
 - Create and commercially release one (1) new Song.
 - Monetize the Song worldwide.
 - Distribute the Song through all major digital streaming platforms.
@@ -200,7 +193,7 @@ Exclusive License
 
 RIGHTS GRANTED
 Licensee may:
-- Receive MP3, WAV, and Stem files.
+- Receive WAV and Stem files.
 - Create and commercially release one (1) new Song.
 - Monetize the Song worldwide.
 - Distribute the Song through all digital streaming platforms.
@@ -349,7 +342,7 @@ export default function LicensingPage() {
         <div className="bundle-banner">
           <div>
             <span className="eyebrow">A little more room to create</span>
-            <h2>Three beats One less to pay for</h2>
+            <h2>Buy 2 beats Get 1 free</h2>
             <p>
               Add 3 beats in the same license tier The lowest-priced beat is
               free, automatically

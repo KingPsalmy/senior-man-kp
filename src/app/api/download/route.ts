@@ -81,7 +81,8 @@ export async function GET(req: NextRequest) {
   }
 
   if (["premium", "unlimited", "exclusive"].includes(purchase.license_type)) {
-    beatFiles.push({ key: extractR2Key(beat.stems_url), label: "Stems (ZIP)" })
+    // Older uploads can be RAR archives; do not promise ZIP for existing files.
+    beatFiles.push({ key: extractR2Key(beat.stems_url), label: "Stems archive" })
   }
 
   const signedUrls: { label: string; url: string }[] = []
