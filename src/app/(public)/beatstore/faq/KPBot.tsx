@@ -105,8 +105,8 @@ export default function KPBot({ floating = false }: { floating?: boolean }) {
       onKeyDown={e => { if (floating && open && e.key === "Escape") { e.preventDefault(); minimize() } }}>
       {floating && (
         <button ref={launcher} className="kp-launch" type="button" aria-expanded={open}
-          aria-controls="kp-mini" aria-label={open ? "Minimize KP Bot" : "Ask KP Bot"}
-          title={open ? "Minimize" : "Ask KP Bot"}
+          aria-controls="kp-mini" aria-label={open ? "Minimize KP Bot" : "Ask KP"}
+          title={open ? "Minimize" : "Ask KP"}
           onClick={() => { if (open) minimize(); else setOpen(true) }}>
           <Head />
         </button>
@@ -116,7 +116,7 @@ export default function KPBot({ floating = false }: { floating?: boolean }) {
           {!floating && (
             <div className="kp-intro">
               <div className="kp-sound"><Head /></div>
-              <h1>Ask <em>KP Bot</em></h1>
+              <h1>Ask <em>KP</em></h1>
             </div>
           )}
           {started && floating && (
@@ -141,7 +141,7 @@ export default function KPBot({ floating = false }: { floating?: boolean }) {
           <form className="kp-compose" onSubmit={e => { e.preventDefault(); void ask(input) }}>
             <input ref={field} autoFocus={floating} aria-label="Message KP Bot" maxLength={400}
               autoComplete="off" value={input} onChange={e => setInput(e.target.value)}
-              placeholder={started ? "Reply to KP Bot" : floating ? "Ask KP Bot" : "Ask KP Bot about the store"} />
+              placeholder={started ? "Reply to KP Bot" : floating ? "Ask KP" : "Ask KP about the store"} />
             <button type="submit" aria-label="Send message" disabled={!input.trim() || waiting}><ArrowUp size={21}/></button>
           </form>
           {!started && !floating && (
