@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import { mediaAssets } from "@/lib/media-assets"
 import Link from "next/link"
 import { ArrowUpRight, ArrowRight } from "lucide-react"
@@ -15,7 +16,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <img src={mediaAssets["logo-white"]} alt="Senior Man KP" />
+            <Image unoptimized width={1024} height={1024} src={mediaAssets["logo-white"]} alt="Senior Man KP" />
             <p>Senior Man KP</p>
           </div>
           <div>
@@ -27,7 +28,7 @@ export default function Footer() {
           <div>
             <h3>Support</h3>
             <Link href="/beatstore/my-downloads">My downloads</Link>
-            <Link href="/beatstore/faq">Help & FAQs</Link>
+            <Link href="/beatstore/faq">KP Bot & FAQs</Link>
             <Link href="/beatstore/contact">
               Contact <ArrowUpRight size={13} />
             </Link>

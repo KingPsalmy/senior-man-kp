@@ -12,7 +12,8 @@ export async function adminPost(path: string, body: Record<string, unknown>) {
 export function signInStep(values: { email: string } | { code: string }) {
   return adminPost("session", { action: "email" in values ? "code" : "verify", ...values })
 }
-export async function getSession() {
+type AdminSession = { user: { id: string; email: string } }
+export async function getSession(): Promise<{ data: { session: AdminSession | null } }> {
   try { return { data: { session: await adminPost("session", { action: "session" }) } } }
   catch { return { data: { session: null } } }
 }

@@ -7,7 +7,7 @@ function topic(group: typeof groups[number], question: string, answer: string, r
   return { group, question, answer, href: "/beatstore/" + route, link: routes[route], match }
 }
 
-// A single set of approved answers for the assistant and the searchable FAQ.
+// A single set of approved answers for the assistant and the FAQ.
 export const topics = [
   topic("Getting started", "Do I need an account?",
     "No — browse and save beats without signing up, then enter your email at checkout for the receipt and download link",
@@ -49,4 +49,14 @@ export const topics = [
 export function findTopic(input: string) {
   const phrase = input.toLowerCase().replace(/royalty[- ]free/g, "rights").replace(/[^a-z0-9]+/g, " ").trim()
   return topics.find(item => item.match.test(phrase))
+}
+
+export function guideAnswer(question: string, previous?: string) {
+  const topic = findTopic(question)
+  // Retain the file-format context for short license follow-ups when AI is offline.
+  if (previous && /\b(basic|premium|unlimited|exclusive)\b/i.test(question) &&
+      /\b(and|also|how about|what about|too|those|them)\b/i.test(question) &&
+      /\b(stems?|wav|mp3|track ?outs?)\b/i.test(previous) &&
+      (!topic || topic === findTopic("license"))) return findTopic("stems")?.answer
+  return topic?.answer
 }

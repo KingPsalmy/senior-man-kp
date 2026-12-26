@@ -7,6 +7,8 @@ import PageIntro from "@/components/ui/PageIntro"
 import Navbar from "@/components/layout/Navbar"
 import Link from "next/link"
 import { getCart, LicenseType } from "@/lib/cart"
+import type { CheckoutItem } from "@/lib/checkout"
+import type { CartEntry } from "@/lib/guest-client"
 import { calculateDiscount, itemPrice } from "@/lib/discount"
 import { loadPaystack } from "@/lib/paystack"
 
@@ -25,7 +27,7 @@ function genreColor(genre: string) {
 export default function CheckoutPage() {
   const router = useRouter()
 
-  const [items, setItems] = useState<any[]>([])
+  const [items, setItems] = useState<CartEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedLicenses, setSelectedLicenses] = useState<
     Record<string, LicenseType>
@@ -39,7 +41,7 @@ export default function CheckoutPage() {
       const data = await getCart()
       setItems(data)
       const licenses: Record<string, LicenseType> = {}
-      data.forEach((item: any) => {
+      data.forEach((item) => {
         licenses[item.beat_id] = item.license_type
       })
       setSelectedLicenses(licenses)
@@ -130,7 +132,7 @@ export default function CheckoutPage() {
         setItems((previous) =>
           previous.map((item) => {
             const priced = order.items.find(
-              (entry: any) => entry.beat_id === item.beat_id,
+              (entry: CheckoutItem) => entry.beat_id === item.beat_id,
             )
             return priced
               ? {
@@ -649,7 +651,7 @@ export default function CheckoutPage() {
                           marginTop: "8px",
                         }}
                       >
-                        We'll address you by this name in your confirmation
+                        We’ll address you by this name in your confirmation
                         email
                       </p>
                     </div>

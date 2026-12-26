@@ -49,13 +49,17 @@ export default function PrivacyPage() {
               marginBottom: "48px",
             }}
           >
-            Last updated: 16 November 2026
+            Last updated: 26 December 2026
           </p>
 
           {[
             {
               title: "Information We Collect",
               body: "At checkout we collect your legal name, artist name and email address for your purchase and license We keep order details, selected beats and licenses, payment references and payment status When you contact us, we keep your name, email address, message and our replies in a private inbox and use email to respond We also process your cart, favorites and technical information used to secure requests You do not need a customer account or password Paystack processes payment details; we do not store your card number",
+            },
+            {
+              title: "KP Bot",
+              body: "KP Bot sends your question and up to three recent exchanges to Cloudflare Workers AI to answer questions about the store. We keep the conversation in the open page and use a separate rate limit to prevent abuse. Do not share payment details, private download links or codes in chat. Use Contact KP for personal support.",
             },
             {
               title: "How We Use Your Information",

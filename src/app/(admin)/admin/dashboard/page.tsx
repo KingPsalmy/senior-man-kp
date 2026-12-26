@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { dashboardData, getSession, signOut } from "@/lib/admin-client"
+import { dashboardData, getSession } from "@/lib/admin-client"
 import Link from "next/link"
 
 
@@ -13,7 +13,7 @@ type Order = {
   email: string
   total: number
   status: string
-  items: any[]
+  items: unknown[]
   created_at: string
   paystack_reference: string
 }
@@ -37,39 +37,36 @@ export default function AdminDashboard() {
   const [loadingStats, setLoadingStats] = useState(true)
 
   useEffect(() => {
-    getSession().then(({ data }: { data: { session: any } }) => {
-      if (!data.session) router.push("/admin/login")
-      else {
-        setChecking(false)
-        fetchDashboardData()
+    let active = true
+    async function load() {
+      const { data: { session } } = await getSession()
+      if (!active) return
+      if (!session) {
+        router.push("/admin/login")
+        return
       }
-    })
+      setChecking(false)
+      const { data } = await dashboardData("overview")
+      if (!active) return
+
+      const orders = (data ?? []) as Order[]
+      const realOrders = orders.filter((o) => !isTestOrder(o))
+
+      const totalRevenue = realOrders.reduce((sum: number, o: Order) => sum + Number(o.total), 0)
+      const totalOrders = realOrders.length
+      const uniqueEmails = new Set(realOrders.map((o: Order) => o.email))
+      const totalCustomers = uniqueEmails.size
+
+      const { count: totalBeats } = await dashboardData("published")
+      if (!active) return
+
+      setStats({ totalRevenue, totalOrders, totalCustomers, totalBeats: totalBeats ?? 0 })
+      setRecentOrders(orders.slice(0, 10))
+      setLoadingStats(false)
+    }
+    void load()
+    return () => { active = false }
   }, [router])
-
-  async function fetchDashboardData() {
-    setLoadingStats(true)
-
-    const { data } = await dashboardData("overview")
-
-    const orders = (data ?? []) as Order[]
-    const realOrders = orders.filter((o) => !isTestOrder(o))
-
-    const totalRevenue = realOrders.reduce((sum: number, o: Order) => sum + Number(o.total), 0)
-    const totalOrders = realOrders.length
-    const uniqueEmails = new Set(realOrders.map((o: Order) => o.email))
-    const totalCustomers = uniqueEmails.size
-
-    const { count: totalBeats } = await dashboardData("published")
-
-    setStats({ totalRevenue, totalOrders, totalCustomers, totalBeats: totalBeats ?? 0 })
-    setRecentOrders(orders.slice(0, 10))
-    setLoadingStats(false)
-  }
-
-  async function handleLogout() {
-    await signOut()
-    router.push("/admin/login")
-  }
 
   if (checking) return (
     <div style={{ minHeight: "100vh", backgroundColor: "var(--bg-void)", display: "flex", alignItems: "center", justifyContent: "center" }}>

@@ -16,6 +16,7 @@
     "html_handling": "none"
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "senior-man-kp" }],
+  "ai": { "binding": "AI" },
   "images": { "binding": "IMAGES" },
   "keep_vars": true,
   "triggers": { "crons": ["0 0 * * *", "0 1 * * *"] }

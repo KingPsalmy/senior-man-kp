@@ -40,7 +40,7 @@ export type CatalogBeat = {
   is_featured?: boolean
   play_count?: number
   duration?: string
-  created_at?: string
+  created_at?: string | Date | null
 }
 export const money = (amount: number) =>
   new Intl.NumberFormat("en-NG", {

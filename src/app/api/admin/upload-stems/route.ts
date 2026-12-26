@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     const fileUrl = media ? "/api/media/" + path.slice(9) : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${path}`
 
     return NextResponse.json({ success: true, signedUrl, fileUrl })
-  } catch (err: any) {
+  } catch (err) {
     return errorResponse(err)
   }
 }

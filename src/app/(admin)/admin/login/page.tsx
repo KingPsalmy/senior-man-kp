@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 
 import { useState } from "react"
 import Link from "next/link"
@@ -63,7 +64,7 @@ export default function AdminLoginPage() {
         <div style={{ position: "absolute", top: 0, left: "40px", right: "40px", height: "1px", background: "linear-gradient(90deg, transparent, rgba(201,168,76,0.5), transparent)" }} />
 
         <div className="login-identity">
-          <img src="/admin/kp-192.png" width="52" height="52" alt="Senior Man KP" />
+          <Image unoptimized src="/admin/kp-192.png" width="52" height="52" alt="Senior Man KP" />
           Admin sign in
         </div>
 

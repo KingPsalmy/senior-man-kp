@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import Navbar from "@/components/layout/Navbar"
 
 import PageIntro from "@/components/ui/PageIntro"
@@ -283,9 +284,9 @@ export default function MyDownloadsPage() {
               {error}
             </p>
           )}
-          <a className="text-link" href="/beatstore/contact">
+          <Link className="text-link" href="/beatstore/contact">
             Need help finding your receipt?
-          </a>
+          </Link>
         </aside>
         <section aria-live="polite" aria-busy={loading}>
           <div className="section-heading">

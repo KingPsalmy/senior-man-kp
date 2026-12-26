@@ -2,9 +2,9 @@
 
 import AdminSidebar from "@/components/admin/AdminSidebar"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { dashboardData, getSession, signOut } from "@/lib/admin-client"
+import { dashboardData, getSession } from "@/lib/admin-client"
 import Link from "next/link"
 
 type SoldBeat = {
@@ -45,31 +45,31 @@ export default function SoldBeatsPage() {
   const router = useRouter()
   const [checking, setChecking] = useState(true)
   const [rows, setRows] = useState<SoldBeat[]>([])
-  const [filtered, setFiltered] = useState<SoldBeat[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [licenseFilter, setLicenseFilter] = useState("all")
   const [showTest, setShowTest] = useState(true)
 
   useEffect(() => {
-    getSession().then(({ data }: { data: any }) => {
-      if (!data.session) router.push("/admin/login")
-      else {
-        setChecking(false)
-        fetchRows()
+    let active = true
+    async function load() {
+      const { data: { session } } = await getSession()
+      if (!active) return
+      if (!session) {
+        router.push("/admin/login")
+        return
       }
-    })
+      setChecking(false)
+      const { data } = await dashboardData("sold")
+      if (!active) return
+      setRows(data ?? [])
+      setLoading(false)
+    }
+    void load()
+    return () => { active = false }
   }, [router])
 
-  async function fetchRows() {
-    setLoading(true)
-    const { data } = await dashboardData("sold")
-    setRows(data ?? [])
-    setFiltered(data ?? [])
-    setLoading(false)
-  }
-
-  useEffect(() => {
+  const filtered = useMemo(() => {
     let result = rows
     if (search.trim()) {
       const q = search.toLowerCase()
@@ -87,13 +87,8 @@ export default function SoldBeatsPage() {
     if (!showTest) {
       result = result.filter((r) => !isTest(r))
     }
-    setFiltered(result)
+    return result
   }, [search, licenseFilter, showTest, rows])
-
-  async function handleLogout() {
-    await signOut()
-    router.push("/admin/login")
-  }
 
   if (checking) return (
     <div style={{ minHeight: "100vh", backgroundColor: "var(--bg-void)", display: "flex", alignItems: "center", justifyContent: "center" }}>

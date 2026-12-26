@@ -17,6 +17,7 @@ import {
   BeatSkeletons,
   type CatalogBeat,
 } from "@/components/store/BeatCollection"
+import { beatTime } from "@/lib/catalog"
 import { fetchCatalog } from "@/lib/catalog-client"
 import { useFavoritesStore } from "@/store/favoritesStore"
 import { LICENSES } from "@/lib/discount"
@@ -87,8 +88,8 @@ function Catalog({ initial, initialBeats }: { initial: Record<string, string>; i
               : sort === "popular"
                 ? (b.play_count || 0) - (a.play_count || 0)
                 : sort === "oldest"
-                  ? (a.created_at || "").localeCompare(b.created_at || "")
-                  : (b.created_at || "").localeCompare(a.created_at || ""),
+                  ? beatTime(a.created_at) - beatTime(b.created_at)
+                  : beatTime(b.created_at) - beatTime(a.created_at),
         ),
     [beats, search, genre, mood, musicalKey, bpm, sort],
   )

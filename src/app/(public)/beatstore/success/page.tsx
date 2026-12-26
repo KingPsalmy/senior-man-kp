@@ -11,16 +11,20 @@ function SuccessContent() {
   const searchParams = useSearchParams()
   const reference = searchParams.get("reference")
   const email = searchParams.get("email") ?? ""
+  return <PaymentResult key={JSON.stringify([reference, email])} reference={reference} email={email} />
+}
+
+type VerifiedPurchase = { beat_title: string; license_type: string; amount_paid: number }
+
+function PaymentResult({ reference, email }: { reference: string | null; email: string }) {
   const [status, setStatus] = useState<"loading" | "success" | "error">(
-    "loading",
+    reference ? "loading" : "error",
   )
-  const [purchase, setPurchase] = useState<any>(null)
+  const [purchase, setPurchase] = useState<VerifiedPurchase | null>(null)
 
   useEffect(() => {
-    if (!reference) {
-      setStatus("error")
-      return
-    }
+    if (!reference) return
+    let active = true
 
     async function verifyPayment() {
       try {
@@ -30,6 +34,7 @@ function SuccessContent() {
           body: JSON.stringify({ reference, customer_email: email }),
         })
         const data = await res.json()
+        if (!active) return
         if (data.success) {
           await clearCart()
           setPurchase(data.purchase)
@@ -42,7 +47,8 @@ function SuccessContent() {
       }
     }
 
-    verifyPayment()
+    void verifyPayment()
+    return () => { active = false }
   }, [reference, email])
 
   return (
@@ -655,7 +661,7 @@ function SuccessContent() {
                 lineHeight: 1.7,
               }}
             >
-              We couldn't verify your payment If you were charged, please
+              We couldn’t verify your payment If you were charged, please
               contact us at{" "}
               <a
                 href="mailto:contact@seniormankp.com"

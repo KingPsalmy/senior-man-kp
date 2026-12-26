@@ -2,7 +2,7 @@
 import CoverImage from "@/components/ui/CoverImage"
 import MobilePlayer from "./MobilePlayer"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePlayerStore } from "@/store/playerStore"
 import { useFavorite } from "@/hooks/useFavorites"
 import Link from "next/link"
@@ -196,6 +196,22 @@ export default function FloatingPlayer() {
     return `${m}:${sec.toString().padStart(2, "0")}`
   }
 
+  const bar = useRef<HTMLDivElement>(null)
+  const visible = !!currentBeat
+  useLayoutEffect(() => {
+    const element = bar.current
+    if (!visible || !element) return
+    const root = document.documentElement.style
+    const resize = () => root.setProperty("--store-player-height", element.offsetHeight + "px")
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      root.removeProperty("--store-player-height")
+    }
+  }, [visible])
+
   if (!currentBeat) return null
 
   const beat = currentBeat
@@ -216,7 +232,7 @@ export default function FloatingPlayer() {
         />
       )}
 
-      <div className={"fp" + (mobileExpanded ? " fp-expanded" : "")}>
+      <div ref={bar} className={"fp" + (mobileExpanded ? " fp-expanded" : "")}>
         {/* Mobile seek line (hidden on desktop) */}
         <div
           className="fp-seek"

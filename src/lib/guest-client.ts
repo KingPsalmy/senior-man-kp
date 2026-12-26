@@ -1,7 +1,12 @@
+import type { CatalogBeat } from "@/components/store/BeatCollection"
+import type { LicenseType } from "./cart"
+
+export type CartEntry = { beat_id: string; license_type: LicenseType; beats: CatalogBeat }
+
 // Share the initial request so simultaneous cart/favorite loads receive one cookie.
 let initial: Promise<void> | undefined
 let pending: Promise<GuestData> | undefined
-type GuestData = { cart: unknown[]; favorites: { beat_id: string }[] }
+type GuestData = { cart: CartEntry[]; favorites: { beat_id: string }[] }
 async function readGuest(): Promise<GuestData> {
   const response = await fetch("/api/guest", { cache: "no-store" })
   if (!response.ok) throw new Error("Could not load your saved items")

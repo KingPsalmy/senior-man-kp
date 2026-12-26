@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import { usePortraitRotation } from "@/hooks/usePortraitRotation"
 import { mediaAssets } from "@/lib/media-assets"
 
@@ -26,7 +27,7 @@ export default function LoginBackdrop() {
     <>
       <div className="login-portraits" aria-hidden="true">
         {portraits.map((src, index) => requestedPortraits.includes(index) && (
-          <img key={src} src={src}
+          <Image unoptimized width={1536} height={1024} loading="eager" key={src} src={src}
             ref={(image) => { if (image?.complete && image.naturalWidth) onPortraitLoad(index) }}
             onLoad={() => onPortraitLoad(index)} onError={() => onPortraitError(index)} decoding="async"
             alt="" className={index === portrait ? "is-active" : ""} fetchPriority={index === 0 ? "high" : "low"} />

@@ -1,5 +1,6 @@
 "use client"
 import CoverImage from "@/components/ui/CoverImage"
+import type { CatalogBeat } from "@/components/store/BeatCollection"
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -10,7 +11,7 @@ type Props = {
 }
 
 export default function SimilarBeats({ beatId, title }: Props) {
-  const [beats, setBeats] = useState<any[]>([])
+  const [beats, setBeats] = useState<CatalogBeat[]>([])
 
   useEffect(() => {
     fetch(`/api/beats/similar?beat_id=${beatId}`)

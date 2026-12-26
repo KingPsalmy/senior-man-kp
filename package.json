@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "node --import tsx --test --test-concurrency=1 tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "cf:build": "node scripts/build-cloudflare.cjs",
+    "cf:build": "node scripts/build-cloudflare.mjs",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:check": "wrangler deploy --dry-run"
   },

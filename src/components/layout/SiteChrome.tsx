@@ -1,5 +1,6 @@
 "use client"
 import { usePathname } from "next/navigation"
+import { KPLauncher } from "@/app/(public)/beatstore/faq/KPBot"
 import Footer from "./Footer"
 import PlayerWrapper from "@/components/player/PlayerWrapper"
 import { StageEntranceTransition } from "@/components/entrance/StageEntrance"
@@ -12,6 +13,7 @@ export default function SiteChrome() {
     <>
       <StageEntranceTransition />
       <div hidden={!inStore}><PlayerWrapper /></div>
+      {inStore && path !== "/beatstore/faq" && <KPLauncher />}
       {inStore && <Footer />}
     </>
   )

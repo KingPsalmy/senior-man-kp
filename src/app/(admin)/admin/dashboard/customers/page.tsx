@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { dashboardData, getSession, signOut } from "@/lib/admin-client"
+import { dashboardData, getSession } from "@/lib/admin-client"
 import Link from "next/link"
 
 type Customer = {
@@ -20,80 +20,69 @@ export default function CustomersPage() {
   const router = useRouter()
   const [checking, setChecking] = useState(true)
   const [customers, setCustomers] = useState<Customer[]>([])
-  const [filtered, setFiltered] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
 
   useEffect(() => {
-    getSession().then(({ data }: { data: any }) => {
-      if (!data.session) router.push("/admin/login")
-      else {
-        setChecking(false)
-        fetchCustomers()
+    let active = true
+    async function load() {
+      const { data: { session } } = await getSession()
+      if (!active) return
+      if (!session) {
+        router.push("/admin/login")
+        return
       }
-    })
+      setChecking(false)
+      const { data: orders } = await dashboardData("customers")
+      if (!active) return
+
+      if (!orders) {
+        setLoading(false)
+        return
+      }
+
+      // Group by email
+      const customerMap: Record<string, Customer> = {}
+
+      for (const order of orders) {
+        if (!customerMap[order.email]) {
+          customerMap[order.email] = {
+            email: order.email,
+            totalOrders: 0,
+            totalSpent: 0,
+            licenses: [],
+            lastPurchase: order.created_at,
+          }
+        }
+
+        const customer = customerMap[order.email]
+        customer.totalOrders += 1
+        customer.totalSpent += Number(order.total)
+
+        // Collect license types
+        for (const item of order.items ?? []) {
+          if (item.license_type && !customer.licenses.includes(item.license_type)) {
+            customer.licenses.push(item.license_type)
+          }
+        }
+
+        // Keep most recent purchase
+        if (new Date(order.created_at) > new Date(customer.lastPurchase)) {
+          customer.lastPurchase = order.created_at
+        }
+      }
+
+      const list = Object.values(customerMap).sort((a, b) => b.totalSpent - a.totalSpent)
+      setCustomers(list)
+      setLoading(false)
+    }
+    void load()
+    return () => { active = false }
   }, [router])
 
-  async function fetchCustomers() {
-    setLoading(true)
-
-    const { data: orders } = await dashboardData("customers")
-
-    if (!orders) {
-      setLoading(false)
-      return
-    }
-
-    // Group by email
-    const customerMap: Record<string, Customer> = {}
-
-    for (const order of orders) {
-      if (!customerMap[order.email]) {
-        customerMap[order.email] = {
-          email: order.email,
-          totalOrders: 0,
-          totalSpent: 0,
-          licenses: [],
-          lastPurchase: order.created_at,
-        }
-      }
-
-      const customer = customerMap[order.email]
-      customer.totalOrders += 1
-      customer.totalSpent += Number(order.total)
-
-      // Collect license types
-      for (const item of order.items ?? []) {
-        if (item.license_type && !customer.licenses.includes(item.license_type)) {
-          customer.licenses.push(item.license_type)
-        }
-      }
-
-      // Keep most recent purchase
-      if (new Date(order.created_at) > new Date(customer.lastPurchase)) {
-        customer.lastPurchase = order.created_at
-      }
-    }
-
-    const list = Object.values(customerMap).sort((a, b) => b.totalSpent - a.totalSpent)
-    setCustomers(list)
-    setFiltered(list)
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    if (!search.trim()) {
-      setFiltered(customers)
-      return
-    }
-    const q = search.toLowerCase()
-    setFiltered(customers.filter((c) => c.email.toLowerCase().includes(q)))
-  }, [search, customers])
-
-  async function handleLogout() {
-    await signOut()
-    router.push("/admin/login")
-  }
+  const filtered = search.trim()
+    ? customers.filter(customer => customer.email.toLowerCase().includes(search.toLowerCase()))
+    : customers
 
   if (checking) return (
     <div style={{ minHeight: "100vh", backgroundColor: "var(--bg-void)", display: "flex", alignItems: "center", justifyContent: "center" }}>

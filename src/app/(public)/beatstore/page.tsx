@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import { usePortraitRotation } from "@/hooks/usePortraitRotation"
 import { mediaAssets } from "@/lib/media-assets"
 import { useEffect, useState } from "react"
@@ -75,7 +76,7 @@ export default function HomePage() {
       <Navbar />
       <section className="home-hero blended-hero">
         <div className="hero-studio-layer">
-          <img
+          <Image unoptimized width={1518} height={1036} loading="eager"
             src={mediaAssets["hero-pic"]}
             alt="Senior Man KP producing in the studio"
             fetchPriority="high"
@@ -85,7 +86,7 @@ export default function HomePage() {
         </div>
         <div className="hero-portrait-layer">
           {portraits.map((src, i) => requestedPortraits.includes(i) && (
-            <img
+            <Image unoptimized width={1536} height={1024} loading="eager"
               key={src}
               src={src}
               ref={(image) => { if (image?.complete && image.naturalWidth) onPortraitLoad(i) }}

@@ -8,6 +8,12 @@ Use Node 22.13 or newer and run `npm ci`. Use the ignored local file or build en
 
 Run `npm test`, `npm run typecheck`, `npm run cf:build` and `npm run cf:check`. The last command is a Wrangler dry run. Use the repository build script. It handles Windows junctions and removes the generated copy of local environment settings from the Worker bundle. Never publish a raw OpenNext build from a directory containing private env files.
 
+## KP Bot
+
+The `AI` binding in `wrangler.jsonc` provides Workers AI on the Workers Free plan. No separate API key is required. Check [the shared daily allowance](https://developers.cloudflare.com/workers-ai/platform/pricing/) before any plan change. Usage above the allowance can incur charges on a paid plan. To run only the built-in answers, remove the binding and redeploy.
+
+The assistant sends the latest question and up to three recent exchanges to the model. Requests are rate limited. The store guide in `src/lib/store-help.ts` also powers Browse all answers and works when AI is unavailable. Test both a follow-up question on the Worker and the guide locally without a binding.
+
 ## Release
 
 - Preserve the [store settings](../README.md) and the same Studio notification keys. Confirm the restricted Neon connection with `node scripts/security-preflight.mjs`. See the [phone setup guide](studio-manager.md).

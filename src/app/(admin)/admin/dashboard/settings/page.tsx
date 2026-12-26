@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const [checking, setChecking] = useState(true)
   const [adminEmail, setAdminEmail] = useState("")
   useEffect(() => {
-    getSession().then(({ data }: { data: { session: any } }) => {
+    getSession().then(({ data }) => {
       if (!data.session) router.push("/admin/login")
       else {
         setChecking(false)

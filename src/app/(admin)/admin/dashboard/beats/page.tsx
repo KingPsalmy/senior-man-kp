@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import CoverImage from "@/components/ui/CoverImage"
 
 import AdminSidebar from "@/components/admin/AdminSidebar"
@@ -6,8 +7,20 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { dashboardData, getSession, signOut } from "@/lib/admin-client"
+import { dashboardData, getSession } from "@/lib/admin-client"
 import { prepareAudioUpload, validateStemsArchive } from "@/lib/upload-path"
+
+function CoverPreview({ file }: { file: File }) {
+  const [url, setUrl] = useState("")
+  useEffect(() => {
+    const reader = new FileReader()
+    reader.onload = () => { if (typeof reader.result === "string") setUrl(reader.result) }
+    reader.readAsDataURL(file)
+    return () => reader.abort()
+  }, [file])
+  return url ? <Image src={url} unoptimized width={160} height={160} alt="New cover"
+    style={{ width: "100%", height: "auto", aspectRatio: "1", objectFit: "cover", borderRadius: "6px", border: "1px solid rgba(201,168,76,0.3)" }} /> : null
+}
 
 const genres = ["Afrobeat", "Afro Fusion", "Afro-Soul", "Afropop", "Amapiano", "Trap", "Drill", "R&B", "Hip-Hop", "Dancehall", "Reggae", "Highlife", "Fuji", "Gospel", "Alternative", "Pop", "Soul", "Lo-Fi", "House", "EDM", "Jersey Club", "UK Afroswing", "Afro House", "Piano Fusion", "Neo Soul"]
 const moods = ["Dark", "Euphoric", "Melancholic", "Energetic", "Romantic", "Chill", "Soulful", "Emotional", "Happy", "Uplifting", "Inspirational", "Reflective", "Dreamy", "Smooth", "Groovy", "Luxury", "Sexy", "Confident", "Aggressive", "Epic", "Cinematic", "Party", "Rave", "Spiritual", "Hopeful", "Nostalgic", "Motivational", "Passionate", "Intimate", "Triumphant"]
@@ -79,17 +92,23 @@ export default function AdminBeatsPage() {
     is_published: false, is_featured: false,
   })
 
-  useEffect(() => { checkAuth(); fetchBeats() }, [])
-
-  async function checkAuth() {
-    const { data } = await getSession()
-    if (!data.session) router.push("/admin/login")
-  }
+  useEffect(() => {
+    let active = true
+    getSession().then(({ data }) => {
+      if (active && !data.session) router.push("/admin/login")
+    })
+    dashboardData("beats").then(({ data }) => {
+      if (!active) return
+      setBeats(data ?? [])
+      setLoadingBeats(false)
+    })
+    return () => { active = false }
+  }, [router])
 
   async function fetchBeats() {
     setLoadingBeats(true)
     const { data } = await dashboardData("beats")
-    setBeats(data || [])
+    setBeats(data ?? [])
     setLoadingBeats(false)
   }
 
@@ -227,8 +246,8 @@ export default function AdminBeatsPage() {
       setFiles({ cover: null, preview: null, wav: null, stems: null })
       fetchBeats()
       setTimeout(() => setTab("list"), 1500)
-    } catch (err: any) {
-      setError(err.message || "Something went wrong")
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "Something went wrong")
     } finally {
       setLoading(false); setUploadStatus("")
     }
@@ -272,16 +291,11 @@ export default function AdminBeatsPage() {
       setEditSuccess(true)
       fetchBeats()
       setTimeout(() => setEditBeat(null), 1200)
-    } catch (err: any) {
-      setEditError(err.message || "Something went wrong")
+    } catch (err) {
+      setEditError(err instanceof Error && err.message ? err.message : "Something went wrong")
     } finally {
       setEditLoading(false); setEditUploadStatus("")
     }
-  }
-
-  async function handleLogout() {
-    await signOut()
-    router.push("/admin/login")
   }
 
   const inputStyle = {
@@ -592,7 +606,7 @@ export default function AdminBeatsPage() {
                     <input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} style={{ width: "16px", height: "16px", accentColor: "var(--gold)" }} />
                     <div>
                       <div style={{ color: "var(--text-secondary)", fontSize: "0.92rem", fontFamily: "var(--font-ui)", fontWeight: 600 }}>Feature on Homepage</div>
-                      <div style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontFamily: "var(--font-ui)" }}>Shows in "Latest Drops" section</div>
+                      <div style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontFamily: "var(--font-ui)" }}>Shows in the latest works section</div>
                     </div>
                   </label>
                   <button type="submit" disabled={loading} style={{
@@ -734,7 +748,7 @@ export default function AdminBeatsPage() {
                   {editFiles.cover && (
                     <div>
                       <label style={labelStyle}>New Cover Preview</label>
-                      <img src={URL.createObjectURL(editFiles.cover)} alt="New cover" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: "6px", border: "1px solid rgba(201,168,76,0.3)" }} />
+                      <CoverPreview file={editFiles.cover} />
                     </div>
                   )}
                 </div>

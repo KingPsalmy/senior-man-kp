@@ -1,17 +1,149 @@
-.kp-help { padding:clamp(18px,3vw,32px); margin-bottom:48px; background:linear-gradient(115deg,#1b261f,#101612); border:1px solid #3d493a; border-radius:16px }
-.kp-help h2,.kp-help a,.kp-help form,.kp-quick { display:flex; align-items:center; gap:10px }
-.kp-help h2 img { flex:none; border-radius:50%; width:60px; height:60px }
-.kp-help a { color:var(--gold) }
-.kp-help h2 { gap:14px; font:600 24px var(--font-ui); letter-spacing:-.02em; margin:0 }
-.kp-help form { background:#0b110e; border:1px solid var(--border-dim); padding:4px 5px 4px 14px; border-radius:9px; margin:20px 0 14px }
-.kp-help form:focus-within { border-color:var(--gold) }
-.kp-help input { min-width:0; flex:1; background:none; color:inherit; font:16px var(--font-ui); border:0; outline:none }
-.kp-help form button { display:grid; place-items:center; min-width:56px; height:44px; color:#0b110e; font-weight:600; background:var(--gold); border:0; border-radius:7px }
-.kp-help form button:disabled { opacity:.62 }
-.kp-quick { flex-wrap:wrap; gap:7px }
-.kp-quick button { min-height:38px; padding:8px 12px; border:1px solid #465446; color:#e4e8df; background:transparent; border-radius:22px; font-size:14px }
-.kp-quick button:hover,.kp-quick button:focus-visible { color:var(--gold); border-color:var(--gold) }
-.kp-reply { margin:20px 0; line-height:1.6 }
-.kp-reply a { width:fit-content; margin-top:12px; font-weight:600; text-decoration:underline; text-underline-offset:4px }
-.faq-layout > section { min-width:0 }
-@media(max-width:600px) { .kp-help { margin-bottom:32px } .kp-help h2 img { width:52px; height:52px } }
+.kp-dock, .kp-center {
+  --kp-accent: var(--gold, #e7c373);
+  color: #f7f5ed;
+  font-family: var(--font-ui);
+}
+.kp-dock {
+  --offset: calc(var(--store-player-height, env(safe-area-inset-bottom, 0px)) + 18px);
+  position: fixed;
+  z-index: 52;
+  bottom: max(var(--offset), calc(var(--keyboard-inset, 0px) + 8px));
+  left: max(16px, env(safe-area-inset-left, 0px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+.kp-dock > * { pointer-events: auto }
+.kp-launch, .kp-chat button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+.kp-launch { display: grid; width: 64px; height: 64px; flex: none; border-radius: 50%; transition: transform .24s ease }
+.kp-launch:hover, .kp-launch:focus-visible { transform: scale(1.12) rotate(-5deg) }
+.kp-launch:active { transform: scale(.92) }
+.kp-head { display: block; object-fit: contain; width: 100%; height: 100%; filter: drop-shadow(0 5px 6px #0006); transform-origin: 50% 78% }
+.kp-launch .kp-head, .kp-sound .kp-head { animation: kp-nod 2.8s ease-in-out infinite }
+.kp-launch:hover .kp-head { animation-duration: 1.3s }
+@keyframes kp-nod {
+  0%, 48%, 100% { transform: translateY(0) rotate(0) }
+  12% { transform: translateY(-5px) rotate(-8deg) }
+  21% { transform: translateY(1px) rotate(-3deg) }
+  34% { transform: translateY(-4px) rotate(7deg) }
+  60% { transform: translateY(-3px) rotate(-4deg) }
+  71% { transform: translateY(0) rotate(3deg) }
+  80% { transform: translateY(-2px) rotate(-2deg) }
+}
+.kp-chat { min-width: 0; display: flex; flex-direction: column; text-align: left }
+.kp-dock .kp-chat {
+  width: min(348px, calc(100vw - 104px));
+  border-radius: 18px;
+  background: #101713;
+  box-shadow: 0 14px 55px #0009;
+  animation: kp-reveal .2s ease-out both;
+  transform-origin: bottom left;
+}
+@keyframes kp-reveal { from { opacity: 0; transform: translateY(6px) scale(.97) } to { opacity: 1; transform: none } }
+.kp-dock[data-chat="true"][data-open="true"] .kp-launch { display: none }
+.kp-dock[data-chat="true"] .kp-chat {
+  width: min(370px, calc(100vw - 32px));
+  height: min(440px, calc(100vh - var(--offset) - 96px));
+  height: min(440px, calc(100dvh - var(--offset) - 96px));
+  max-height: calc(var(--visible-height, 100vh) - 24px);
+  min-height: 180px;
+  border: 1px solid #405144;
+  overflow: hidden;
+}
+.kp-chat-title { display:flex; align-items:center; gap:10px; padding:8px 12px 8px 16px; background:#1a261e; border-bottom:1px solid #344136; font-size:18px }
+.kp-chat-title .kp-head { width:36px; height:36px }
+.kp-chat-title button { display:grid; place-items:center; width:40px; height:40px; margin-left:auto; border-radius:50% }
+.kp-chat-title button:hover { background:#334135 }
+.kp-compose {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 7px 6px 16px;
+  background:#17211b;
+  border:1px solid #60735e;
+  border-radius:16px;
+  flex:none;
+  transition:border-color .18s;
+}
+.kp-compose:focus-within { border-color:var(--kp-accent); box-shadow:0 0 0 3px #e1bf6912 }
+.kp-compose input { color:inherit; min-width:0; width:100%; background:none; border:none; outline:none; font: 16px/1.4 var(--font-ui); padding:0 }
+.kp-compose input:focus-visible { outline:none !important }
+.kp-compose input::placeholder { color:#bbc5bc; opacity:1 }
+.kp-compose button { display:grid;place-items:center;width:40px;height:40px;flex:none;background:var(--kp-accent);color:#101713;border-radius:12px }
+.kp-compose button:disabled { cursor:default; opacity:.65 }
+.kp-dock[data-chat="true"] .kp-compose { margin:0 12px }
+.kp-messages { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:16px; scrollbar-width:thin; scrollbar-color:#4e5e4c transparent }
+.kp-turn { font-size:15px; line-height:1.48; width:fit-content; max-width:90%; padding:10px 14px; margin-bottom:12px; overflow-wrap:anywhere; white-space:pre-line }
+.kp-assistant { background:#243128; border-radius:15px 15px 15px 3px }
+.kp-user { background:#ebcf90; color:#152017; margin-left:auto; border-radius:15px 15px 3px 15px }
+.kp-turn a, .kp-directory a { display:inline-block; color:var(--gold); margin-top:6px; font-weight:600 }
+.kp-turn small { display:block; color:#e4c485; font:11px var(--font-mono); margin-bottom:6px }
+.kp-writing { display:flex; gap:5px; padding:8px }
+.kp-writing i { height:6px; width:6px; border-radius:50%; background:var(--gold); animation:kp-wave .85s infinite alternate }
+.kp-writing i:nth-child(2) { animation-delay:.15s }
+.kp-writing i:last-child { animation-delay:.3s }
+@keyframes kp-wave { to { transform:translateY(-5px); opacity:.35 } }
+.kp-chat-links { display:flex; justify-content:space-between; align-items:center; padding:0 17px; font-size:14px; font-weight:500; color:#c3cfc3 }
+.kp-chat-links a, .kp-chat-links button { padding:11px 0 }
+.kp-chat-links a:hover, .kp-chat-links button:hover, .kp-shortcuts a:hover { color:var(--gold) }
+.kp-help-page { background: radial-gradient(ellipse 54% 410px at 50% 230px,#23352a88,transparent),var(--bg-void); min-height:85vh }
+.container.kp-support { max-width:760px; padding:clamp(48px,9vh,108px) 0 90px }
+.kp-intro { text-align:center; margin-bottom:30px }
+.kp-sound { display:flex; gap:26px; align-items:center; justify-content:center; margin-bottom:14px }
+.kp-sound .kp-head { width:104px; height:104px; flex:none }
+.kp-sound::before, .kp-sound::after {
+  content:""; height:54px; width:170px; transform:scaleX(-1);
+  background:repeating-linear-gradient(to right, #d5b77b99 0 2px, transparent 2px 8px);
+  mask-image:linear-gradient(to right, #000, transparent);
+  clip-path: polygon(0 39%,5% 27%,10% 34%,15% 7%,20% 26%,24% 18%,29% 33%,33% 30%,37% 42%,42% 29%,46% 14%,51% 33%,57% 29%,64% 41%,72% 31%,80% 42%,100% 46%,100% 54%,80% 58%,72% 69%,64% 59%,57% 71%,51% 67%,46% 86%,42% 71%,37% 58%,33% 70%,29% 67%,24% 82%,20% 74%,15% 93%,10% 66%,5% 73%,0 61%)
+}
+.kp-sound::after { transform:none }
+.kp-intro h1 { font:700 clamp(48px,6vw,76px)/1 var(--font-display); letter-spacing:-.025em }
+.kp-intro em { font-style:normal; color:var(--gold) }
+.kp-center .kp-compose { padding:10px 10px 10px 22px; background:#16201b; border:1px solid #536350; box-shadow:0 14px 40px #0002 }
+.kp-center .kp-compose:focus-within { border-color:var(--gold) }
+.kp-center .kp-compose input { font-size:18px }
+.kp-center .kp-compose button { width:46px; height:46px }
+.kp-prompts, .kp-shortcuts { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px }
+.kp-prompts { margin-top:22px }
+.kp-prompts button { background:#141d17; color:#dee4da; font-size:15px; border:1px solid #37453a; padding:11px 16px; border-radius:24px }
+.kp-prompts button:hover, .kp-prompts button:focus-visible { border-color:var(--gold); color:var(--gold) }
+.kp-shortcuts { margin:54px 0 28px; gap:14px 32px; color:#c3cfc3; font-weight:500 }
+.kp-directory { border-block:1px solid var(--border-dim) }
+.kp-directory > summary { display:flex; align-items:center; justify-content:space-between; font:600 20px var(--font-ui); cursor:pointer; padding:20px 0; list-style:none }
+.kp-directory > summary::-webkit-details-marker { display:none }
+.kp-directory[open] > summary svg { transform:rotate(180deg) }
+.kp-directory .faq-group { margin:22px 0 34px }
+.kp-directory .faq-group h2 { color:var(--gold); margin:0; font-size:25px }
+.kp-center[data-chat="true"] .kp-intro { display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:14px }
+.kp-center[data-chat="true"] .kp-sound { margin:0 }
+.kp-center[data-chat="true"] .kp-sound::before, .kp-center[data-chat="true"] .kp-sound::after { display:none }
+.kp-center[data-chat="true"] .kp-head { width:50px; height:50px }
+.kp-center[data-chat="true"] h1 { font-size:34px }
+.kp-center .kp-messages { flex:auto; max-height:42vh; padding-inline:0 }
+@media (max-width:768px) {
+  .kp-dock { left:12px; --offset:calc(var(--store-player-height, env(safe-area-inset-bottom, 0px)) + 13px) }
+  .kp-launch { width:52px; height:52px }
+  .kp-dock .kp-chat { width:min(342px, calc(100vw - 84px)) }
+  .kp-dock[data-chat="true"] .kp-chat { width:calc(100vw - 24px) }
+  .kp-dock { max-width:calc(100vw - 24px) }
+  .kp-dock .kp-compose { padding-left:12px }
+  .kp-center .kp-compose { padding:7px 7px 7px 14px }
+  .kp-center .kp-compose input { font-size:16px }
+  .kp-prompts button { font-size:14px; padding:10px 13px }
+  .kp-shortcuts { margin-top:36px; font-size:14px; gap:12px 16px }
+  .kp-sound { gap:10px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .kp-head, .kp-writing i, .kp-dock .kp-chat { animation:none !important }
+  .kp-launch { transition:none }
+}

@@ -6,7 +6,7 @@ const tasks = new Map([
   ["0 1 * * *", "/api/cron/receipts"],
 ])
 
-export default {
+const storeWorker = {
   ...app,
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
@@ -39,3 +39,5 @@ export default {
     if (!result.ok) throw new Error("Scheduled task failed: " + result.status)
   }
 }
+
+export default storeWorker

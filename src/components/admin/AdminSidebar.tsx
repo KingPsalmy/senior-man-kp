@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
@@ -45,7 +46,7 @@ export default function AdminSidebar() {
   return (
     <aside className="studio-sidebar">
       <Link href="/admin/dashboard" className="studio-brand">
-        <img src="/admin/kp-192.png" width="48" height="48" alt="" />
+        <Image unoptimized src="/admin/kp-192.png" width="48" height="48" alt="" />
         <div>
           SENIOR MAN KP<small>STUDIO MANAGER</small>
         </div>

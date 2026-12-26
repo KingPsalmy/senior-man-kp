@@ -2,9 +2,9 @@
 
 import AdminSidebar from "@/components/admin/AdminSidebar"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { dashboardData, getSession, signOut } from "@/lib/admin-client"
+import { dashboardData, getSession } from "@/lib/admin-client"
 import Link from "next/link"
 
 type Order = {
@@ -16,7 +16,7 @@ type Order = {
   subtotal: number
   discount: number
   total: number
-  items: any[]
+  items: { beat_id: string; title: string; license_type: string }[]
   created_at: string
 }
 
@@ -36,7 +36,6 @@ export default function PurchasesPage() {
   const router = useRouter()
   const [checking, setChecking] = useState(true)
   const [orders, setOrders] = useState<Order[]>([])
-  const [filtered, setFiltered] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -47,27 +46,28 @@ export default function PurchasesPage() {
   const [refundedBeatIds, setRefundedBeatIds] = useState<string[]>([])
 
   useEffect(() => {
-    getSession().then(({ data }: { data: any }) => {
-      if (!data.session) router.push("/admin/login")
-      else {
-        setChecking(false)
-        fetchOrders()
+    let active = true
+    async function load() {
+      const { data: { session } } = await getSession()
+      if (!active) return
+      if (!session) {
+        router.push("/admin/login")
+        return
       }
-    })
+      setChecking(false)
+      const { data } = await dashboardData("purchases")
+      if (!active) return
+      setOrders(data ?? [])
+      const orderId = new URLSearchParams(window.location.search).get("order")
+      const requested = data?.find((row: { id: string }) => String(row.id) === orderId)
+      if (requested) setSelectedOrder(requested)
+      setLoading(false)
+    }
+    void load()
+    return () => { active = false }
   }, [router])
 
-  async function fetchOrders() {
-    setLoading(true)
-    const { data } = await dashboardData("purchases")
-    setOrders(data ?? [])
-    setFiltered(data ?? [])
-    const orderId = new URLSearchParams(window.location.search).get("order")
-    const requested = data?.find((row: { id: string }) => String(row.id) === orderId)
-    if (requested) openOrder(requested)
-    setLoading(false)
-  }
-
-  useEffect(() => {
+  const filtered = useMemo(() => {
     let result = orders
     if (search.trim()) {
       const q = search.toLowerCase()
@@ -80,13 +80,8 @@ export default function PurchasesPage() {
     if (statusFilter !== "all") {
       result = result.filter((o) => o.status === statusFilter)
     }
-    setFiltered(result)
+    return result
   }, [search, statusFilter, orders])
-
-  async function handleLogout() {
-    await signOut()
-    router.push("/admin/login")
-  }
 
   function openOrder(order: Order) {
     setSelectedOrder(order)
@@ -330,7 +325,7 @@ export default function PurchasesPage() {
               <div style={{ marginBottom: "20px" }}>
                 <div className="admin-order-section-label" style={{ color: "var(--text-muted)", fontSize: "0.72rem", fontFamily: "var(--font-mono)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "12px" }}>Items</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {(selectedOrder.items ?? []).map((item: any, i: number) => {
+                  {(selectedOrder.items ?? []).map((item, i) => {
                     const isRefunded = refundedBeatIds.includes(item.beat_id)
                     const isRefunding = refundingBeatId === item.beat_id
                     const isConfirming = confirmingBeatId === item.beat_id

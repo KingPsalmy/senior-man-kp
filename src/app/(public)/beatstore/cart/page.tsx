@@ -8,7 +8,6 @@ import PageIntro from "@/components/ui/PageIntro"
 import {
   money,
   tiers,
-  type CatalogBeat,
 } from "@/components/store/BeatCollection"
 import {
   getCart,
@@ -17,15 +16,15 @@ import {
   type LicenseType,
 } from "@/lib/cart"
 import { bundleReadyTiers, calculateDiscount, itemPrice } from "@/lib/discount"
-type Entry = { beat_id: string; license_type: LicenseType; beats: CatalogBeat }
+import type { CartEntry } from "@/lib/guest-client"
 export default function CartPage() {
-  const [items, setItems] = useState<Entry[]>([]),
+  const [items, setItems] = useState<CartEntry[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [busy, setBusy] = useState<string | null>(null)
   useEffect(() => {
     getCart()
-      .then((data) => setItems(data as unknown as Entry[]))
+      .then(setItems)
       .catch(() =>
         setError("Your cart could not be loaded Please refresh to try again"),
       )
@@ -122,11 +121,7 @@ export default function CartPage() {
                           {t.label}
                           {item.beats
                             ? " · " +
-                              money(
-                                item.beats[
-                                  (t.value + "_price") as keyof CatalogBeat
-                                ] as number,
-                              )
+                              money(item.beats[`${t.value}_price`])
                             : ""}
                         </option>
                       ))}

@@ -8,7 +8,7 @@ export function useFavorite(beatId: string) {
 
   useEffect(() => {
     load()
-  }, [])
+  }, [load])
 
   const favorited = check(beatId)
 

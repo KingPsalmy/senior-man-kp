@@ -15,16 +15,17 @@ type DownloadData = {
 function DownloadContent() {
   const searchParams = useSearchParams()
   const token = searchParams.get("token")
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
+  return <DownloadView key={token} token={token} />
+}
+
+function DownloadView({ token }: { token: string | null }) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(token ? "loading" : "error")
   const [data, setData] = useState<DownloadData | null>(null)
 
   useEffect(() => {
-    if (!token) {
-      setStatus("error")
-      return
-    }
-
-    fetch(`/api/download?token=${token}`)
+    if (!token) return
+    const controller = new AbortController()
+    fetch(`/api/download?token=${encodeURIComponent(token)}`, { signal: controller.signal })
       .then((r) => r.json())
       .then((d) => {
         if (d.error) setStatus("error")
@@ -33,7 +34,8 @@ function DownloadContent() {
           setStatus("ready")
         }
       })
-      .catch(() => setStatus("error"))
+      .catch(() => { if (!controller.signal.aborted) setStatus("error") })
+    return () => controller.abort()
   }, [token])
 
   const files = data?.files ?? []
@@ -290,7 +292,7 @@ function DownloadContent() {
             >
               Browse More Beats
             </Link>
-            <a
+            <Link
               href="/beatstore/licensing"
               style={{
                 flex: 1,
@@ -309,7 +311,7 @@ function DownloadContent() {
               }}
             >
               View License
-            </a>
+            </Link>
           </div>
         </>
       )}

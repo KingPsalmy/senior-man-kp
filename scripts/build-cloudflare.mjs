@@ -1,8 +1,7 @@
 // Build for the canonical store host without exporting private runtime settings.
-const { parseEnv } = require("node:util")
-const { existsSync, readFileSync, writeFileSync } = require("node:fs")
-const { spawnSync } = require("node:child_process")
-const { resolve } = require("node:path")
+import { parseEnv } from "node:util"
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
 const local = existsSync(".env.local") ? parseEnv(readFileSync(".env.local", "utf8")) : {}
 const env = { ...process.env, NEXT_PUBLIC_SITE_URL:"https://www.seniormankp.com",
   NEXT_TELEMETRY_DISABLED:"1", WRANGLER_SEND_METRICS:"false",
@@ -17,7 +16,7 @@ function run(args, extra = {}) {
   if (task.status !== 0) throw new Error("Cloudflare build failed")
 }
 run(["node_modules/next/dist/bin/next","build"], { NEXT_PRIVATE_STANDALONE:"true" })
-const preload = process.platform === "win32" ? ["-r", resolve(__dirname, "cf-junction.cjs")] : []
+const preload = process.platform === "win32" ? ["--import", new URL("./cf-junction.mjs", import.meta.url).href] : []
 // OpenNext generates a local env module even when --skipNextBuild is used.
 // The Worker receives runtime settings through Cloudflare bindings exclusively.
 const modulePath = ".open-next/cloudflare/next-env.mjs"
