@@ -1,43 +1,21 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@supabase/ssr"
+import { adminUser } from "@/lib/admin-auth"
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
-
-  if (pathname === "/admin/login" || pathname === "/admin/auth/callback") {
+  // Only the empty sign-in shell and its static assets are public.
+  if (["/admin/login", "/admin/auth/callback", "/admin/studio.html", "/admin/studio.js",
+    "/admin/inbox.js", "/admin/studio.css", "/admin/sw.js", "/admin/studio.webmanifest",
+    "/admin/kp-192.png", "/admin/kp-512.png"].includes(pathname)) {
     return NextResponse.next()
   }
 
   if (pathname.startsWith("/admin")) {
-    const res = NextResponse.next()
-
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return req.cookies.getAll()
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              req.cookies.set(name, value)
-              res.cookies.set(name, value, options)
-            })
-          },
-        },
-      }
-    )
-
-    const { data: { user }, error } = await supabase.auth.getUser()
-
-    if (error || !user) {
-      return NextResponse.redirect(new URL("/admin/login", req.url))
-    }
-
-    const { data: admin, error: adminError } = await supabase.from("admin_users").select("id").eq("email", user.email!).maybeSingle()
-    if (adminError || !admin) return NextResponse.redirect(new URL("/admin/login", req.url))
-    return res
+    const user = await adminUser(req)
+    if (!user) return NextResponse.redirect(new URL("/admin/login", req.url))
+    const response = NextResponse.next()
+    response.headers.set("Cache-Control", "private, no-store")
+    return response
   }
 
   return NextResponse.next()

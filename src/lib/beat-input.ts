@@ -1,3 +1,4 @@
+import { mediaType } from "./media-key"
 import { RequestError } from "./security"
 import { reservedBeatSlugs } from "./store-routes"
 
@@ -22,9 +23,14 @@ export function beatInput(body: Record<string, unknown>, creating = false) {
     } else if (urlFields.has(key)) {
       if (value === null || value === "") { result[key] = null; continue }
       if (typeof value !== "string" || value.length > 2048) throw new RequestError("Invalid file URL")
+      if (value.startsWith("/api/media/") && mediaType(value.slice(11)) && (
+        (key === "cover_url" && value.startsWith("/api/media/covers/")) ||
+        (key === "preview_url" && value.startsWith("/api/media/previews/"))
+      )) { result[key] = value; continue }
       let url: URL
       try { url = new URL(value) } catch { throw new RequestError("Invalid file URL") }
-      const allowed = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.R2_ENDPOINT].filter(Boolean).map(v => new URL(v!).origin)
+      if (key !== "wav_url" && key !== "stems_url") throw new RequestError("Invalid media link")
+      const allowed = [process.env.R2_ENDPOINT].filter(Boolean).map(v => new URL(v!).origin)
       if (url.protocol !== "https:" || url.username || url.password || !allowed.includes(url.origin)) throw new RequestError("File URL must use the configured storage service")
       result[key] = value
     } else if (["is_published", "is_featured"].includes(key)) {

@@ -36,7 +36,7 @@ export default function ContactPage() {
         <div className="contact-hero-photo">
           <Image
             src={mediaAssets["contact-kp"]}
-            alt="A producer at the mixing desk during a live studio session"
+            alt="KP at the mixing desk during a live studio session"
             fill
             preload
             unoptimized

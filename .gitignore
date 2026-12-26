@@ -50,6 +50,7 @@ next-env.d.ts
 /audit-current.json
 /.open-next/
 /.wrangler/
+/supabase/.temp/
 .dev.vars*
 wrangler-debug*.log
 /audit-production-current.json

@@ -16,7 +16,7 @@ export default function CoverImage({ src, alt, sizes = "(max-width: 600px) 50vw,
   const [failedSource, setFailedSource] = useState<string | null>(null)
   // Keep legacy external artwork working without turning the optimizer into an
   // unrestricted proxy or allowing it to retrieve private download URLs.
-  if (failedSource === src || !canOptimizeCover(src, process.env.NEXT_PUBLIC_SUPABASE_URL)) {
+  if (failedSource === src || !canOptimizeCover(src)) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt={alt} style={style} loading={loading} decoding="async" />
   }

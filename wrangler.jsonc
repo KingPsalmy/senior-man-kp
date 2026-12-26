@@ -2,8 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "senior-man-kp",
   "routes": [
-    { "pattern": "www.seniormankp.com/*", "zone_name": "seniormankp.com" },
-    { "pattern": "seniormankp.com/*", "zone_name": "seniormankp.com" }
+    { "pattern": "www.seniormankp.com", "custom_domain": true },
+    { "pattern": "seniormankp.com", "custom_domain": true }
   ],
   "main": "cloudflare-worker.mjs",
   "compatibility_date": "2026-05-01",

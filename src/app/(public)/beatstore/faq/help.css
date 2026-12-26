@@ -1,0 +1,17 @@
+.kp-help { padding:clamp(18px,3vw,32px); margin-bottom:48px; background:linear-gradient(115deg,#1b261f,#101612); border:1px solid #3d493a; border-radius:16px }
+.kp-help h2,.kp-help a,.kp-help form,.kp-quick { display:flex; align-items:center; gap:10px }
+.kp-help h2 img { flex:none; border-radius:50%; width:60px; height:60px }
+.kp-help a { color:var(--gold) }
+.kp-help h2 { gap:14px; font:600 24px var(--font-ui); letter-spacing:-.02em; margin:0 }
+.kp-help form { background:#0b110e; border:1px solid var(--border-dim); padding:4px 5px 4px 14px; border-radius:9px; margin:20px 0 14px }
+.kp-help form:focus-within { border-color:var(--gold) }
+.kp-help input { min-width:0; flex:1; background:none; color:inherit; font:16px var(--font-ui); border:0; outline:none }
+.kp-help form button { display:grid; place-items:center; min-width:56px; height:44px; color:#0b110e; font-weight:600; background:var(--gold); border:0; border-radius:7px }
+.kp-help form button:disabled { opacity:.62 }
+.kp-quick { flex-wrap:wrap; gap:7px }
+.kp-quick button { min-height:38px; padding:8px 12px; border:1px solid #465446; color:#e4e8df; background:transparent; border-radius:22px; font-size:14px }
+.kp-quick button:hover,.kp-quick button:focus-visible { color:var(--gold); border-color:var(--gold) }
+.kp-reply { margin:20px 0; line-height:1.6 }
+.kp-reply a { width:fit-content; margin-top:12px; font-weight:600; text-decoration:underline; text-underline-offset:4px }
+.faq-layout > section { min-width:0 }
+@media(max-width:600px) { .kp-help { margin-bottom:32px } .kp-help h2 img { width:52px; height:52px } }

@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { dashboardData, getSession, signOut } from "@/lib/admin-client"
 import Link from "next/link"
 
 type Order = {
@@ -47,7 +47,7 @@ export default function PurchasesPage() {
   const [refundedBeatIds, setRefundedBeatIds] = useState<string[]>([])
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: any }) => {
+    getSession().then(({ data }: { data: any }) => {
       if (!data.session) router.push("/admin/login")
       else {
         setChecking(false)
@@ -58,12 +58,12 @@ export default function PurchasesPage() {
 
   async function fetchOrders() {
     setLoading(true)
-    const { data } = await supabase
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false })
+    const { data } = await dashboardData("purchases")
     setOrders(data ?? [])
     setFiltered(data ?? [])
+    const orderId = new URLSearchParams(window.location.search).get("order")
+    const requested = data?.find((row: { id: string }) => String(row.id) === orderId)
+    if (requested) openOrder(requested)
     setLoading(false)
   }
 
@@ -84,7 +84,7 @@ export default function PurchasesPage() {
   }, [search, statusFilter, orders])
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await signOut()
     router.push("/admin/login")
   }
 
@@ -101,14 +101,10 @@ export default function PurchasesPage() {
     setRefundingBeatId(beatId)
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession()
-      const token = sessionData.session?.access_token
-
       const res = await fetch("/api/admin/refund", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           paystack_reference: selectedOrder.paystack_reference,

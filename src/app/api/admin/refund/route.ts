@@ -1,15 +1,8 @@
-import { requireAdmin } from "@/lib/admin"
+import { requireAdmin, serviceClient } from "@/lib/admin"
 import { errorResponse, readJson, isUuid, validReference } from "@/lib/security"
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
 import { resend } from "@/lib/resend"
 import { refundConfirmationEmail } from "@/lib/emails/refund-confirmation"
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,7 +13,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Confirm the refund was completed in Paystack and provide valid purchase details." }, { status: 400 })
     }
 
-    const { data: purchase, error: fetchError } = await supabase
+    const { data: purchase, error: fetchError } = await serviceClient()
       .from("purchases")
       .select("*, beats(title)")
       .eq("paystack_reference", paystack_reference)
@@ -35,7 +28,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Only a successful purchase can be marked refunded" }, { status: 400 })
     }
 
-    const { data: recorded, error: updateError } = await supabase.rpc("record_completed_refund", { p_reference: paystack_reference, p_beat_id: beat_id })
+    const { data: recorded, error: updateError } = await serviceClient().rpc("record_completed_refund", { p_reference: paystack_reference, p_beat_id: beat_id })
     if (updateError) throw updateError
     if (!recorded) return NextResponse.json({ error: "This refund was already recorded or the purchase is not eligible." }, { status: 409 })
 

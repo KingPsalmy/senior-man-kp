@@ -6,8 +6,8 @@ const { resolve } = require("node:path")
 const local = existsSync(".env.local") ? parseEnv(readFileSync(".env.local", "utf8")) : {}
 const env = { ...process.env, NEXT_PUBLIC_SITE_URL:"https://www.seniormankp.com",
   NEXT_TELEMETRY_DISABLED:"1", WRANGLER_SEND_METRICS:"false",
-  RESEND_API_KEY:"re_fixture", SUPABASE_SERVICE_ROLE_KEY:"build_only", GUEST_SESSION_SECRET:"unused_build_placeholder" }
-for (const name of ["NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY","NEXT_PUBLIC_SUPABASE_URL","NEXT_PUBLIC_SUPABASE_ANON_KEY"]) {
+  RESEND_API_KEY:"re_fixture", GUEST_SESSION_SECRET:"unused_build_placeholder" }
+for (const name of ["NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY"]) {
   env[name] = process.env[name] || local[name]
   if (!env[name]) throw new Error("Missing public build setting " + name)
 }

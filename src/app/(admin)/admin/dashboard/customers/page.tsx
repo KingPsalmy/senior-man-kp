@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { dashboardData, getSession, signOut } from "@/lib/admin-client"
 import Link from "next/link"
 
 type Customer = {
@@ -25,7 +25,7 @@ export default function CustomersPage() {
   const [search, setSearch] = useState("")
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: any }) => {
+    getSession().then(({ data }: { data: any }) => {
       if (!data.session) router.push("/admin/login")
       else {
         setChecking(false)
@@ -37,11 +37,7 @@ export default function CustomersPage() {
   async function fetchCustomers() {
     setLoading(true)
 
-    const { data: orders } = await supabase
-      .from("orders")
-      .select("email, total, items, created_at")
-      .eq("status", "paid")
-      .order("created_at", { ascending: false })
+    const { data: orders } = await dashboardData("customers")
 
     if (!orders) {
       setLoading(false)
@@ -95,7 +91,7 @@ export default function CustomersPage() {
   }, [search, customers])
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await signOut()
     router.push("/admin/login")
   }
 

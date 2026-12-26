@@ -1,6 +1,6 @@
 /* Senior Man KP — shared storefront and studio workspace */
 :root {
-  --gold: #e0bd76;
+  --gold: #e7c486;
   --gold-dim: #ac8850;
   --gold-glow: rgba(224, 189, 118, 0.12);
   --bg-void: #0b0e0d;
@@ -2642,7 +2642,7 @@ button:disabled {
   padding-left: 250px;
   color-scheme: dark;
   --bg-void: #0d1410;
-  --bg-card: #17211b;
+  --bg-card: #141c17;
   --bg-elevated: #202d24;
   --text-primary: #f3f1e8;
   --text-secondary: #c4cec2;
@@ -2659,7 +2659,8 @@ button:disabled {
   position: fixed;
   inset: 0 auto 0 0;
   width: 250px;
-  background: #17251d;
+  background: #101913;
+  border-right: 1px solid #2c372e;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -2691,14 +2692,8 @@ button:disabled {
   color: #9faa98;
   margin-top: 7px;
 }
-.studio-nav-label {
-  font: 9px var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: #94a38d;
-  margin: 55px 13px 18px;
-}
 .studio-sidebar nav {
+  margin-top: 34px;
   display: grid;
   gap: 7px;
 }
@@ -2717,8 +2712,9 @@ button:disabled {
   color: white;
 }
 .studio-sidebar nav a[aria-current="page"] {
-  background: #dfe9d5;
-  color: #24321b;
+  background: #e0bd7614;
+  box-shadow: inset 2px 0 #e7c486;
+  color: #f2d698;
   font-weight: 600;
 }
 .studio-bottom {
@@ -2813,13 +2809,13 @@ button:disabled {
   box-shadow: 0 3px 12px #0002;
 }
 .admin-screen .admin-stat-card:first-child {
-  background: #243820 !important;
+  background: linear-gradient(120deg,#342f21,#191e17) !important;
   --text-primary: #f1f4e9;
   --text-muted: #b8c9a8;
   --gold: #d6e7ad;
 }
 .admin-screen .admin-stat-card:nth-child(2) {
-  background: #243024 !important;
+  background: var(--bg-card) !important;
 }
 .admin-screen button {
   border-radius: 6px;
@@ -3035,6 +3031,7 @@ button:disabled {
     font-size: 30px;
   }
   .studio-sidebar nav {
+    margin-top: 0;
     display: flex;
     gap: 6px;
     overflow-x: auto;
@@ -3460,11 +3457,27 @@ button:disabled {
 .nav-notice { position: absolute; top: calc(100% + 12px); right: 16px; max-width: min(360px, calc(100vw - 32px)); display: flex; gap: 12px; align-items: center; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--gold); border-radius: 8px; font-size: 14px; }
 .nav-notice button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 6px; }
 
+/* The entrance, shop and studio share the same display type and gold accent. */
 .page-intro h1:last-child { margin-bottom: 0; }
-.section-heading h2, .bundle-banner h2 {
+.section-heading h2, .bundle-banner h2, .login-intro h1,
+.admin-screen h1 {
   font: 400 clamp(36px,4vw,56px)/1.08 "DM Serif Display", Georgia, serif !important;
   letter-spacing: -.04em !important;
 }
+.login-intro h1 { font-size: clamp(54px,6vw,96px) !important; margin-bottom: 30px; }
+.login-intro h1 em { display: block; color: var(--gold); }
+.login-identity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 24px;
+  color: #e9d7b3;
+  font: 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.login-identity img { border-radius: 50%; }
+.login-intro > .text-link { margin-top: 0; }
 .blended-hero .hero-buttons { margin-top: clamp(26px,4vh,42px); }
 .blended-hero .hero-editorial h1 em { color: #ebc888; }
 .blended-hero .hero-portrait-layer > img { filter: brightness(1.18) contrast(1.06) grayscale(1); }
@@ -3485,12 +3498,24 @@ button:disabled {
 .catalog-grid .beat-byline { margin: 1px 0 9px; }
 .catalog-grid .catalog-buy .button { background: #dfbd7410; }
 .catalog-grid .catalog-buy .button:hover { background: #dfbd7420; }
+.studio-brand small { font-size: 10px; }
+.studio-sidebar nav a { font-size: 14px; }
+.admin-screen .admin-stat-card:first-child .admin-stat-value { color: #f5d799 !important; }
+.admin-screen table { font-variant-numeric: tabular-nums; }
 @media(max-width: 760px) {
-  .section-heading h2, .bundle-banner h2 { font-size: 31px !important; }
+  .studio-sidebar nav { margin-top: 0; }
+  .studio-sidebar nav a { font-size: 12px; }
+  .admin-screen h1, .section-heading h2, .bundle-banner h2 { font-size: 31px !important; }
   .catalog-grid .catalog-meta { font-size: 9px; }
   .catalog-grid .catalog-buy strong { font-size: 15px; }
 }
 @media(max-width: 600px) {
+  .admin-login { gap: 18px; padding-top: 24px !important; }
+  .login-intro h1 { margin: 20px 0 0; font-size: 10vw !important; text-shadow: 0 2px 12px #000; }
+  .login-intro h1 em { display: inline; }
+  .admin-login .login-card { padding: 22px 24px !important; }
+  .login-identity { margin-bottom: 14px; }
+  .login-identity img { width: 42px; height: 42px; }
   .home-hero.blended-hero { min-height: clamp(450px,70vh,610px); padding-inline: 20px; }
   .blended-hero .hero-editorial { top: 56px; }
   .blended-hero .hero-editorial h1 { font-size: 8vw; }

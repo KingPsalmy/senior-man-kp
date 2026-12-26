@@ -1,22 +1,23 @@
 # Senior Man KP Beat Store
 
-Next.js storefront with Supabase, Paystack, Cloudflare R2 and Resend. The black-and-gold catalog, previews, guest cart, four license tiers and bundle discount are retained.
+Next.js on Cloudflare Workers with Neon PostgreSQL, private R2 storage, Paystack and Resend. [Studio Manager](docs/studio-manager.md) provides the mobile dashboard, inbox and push notifications.
 
-## Local development
+## Development and deployment
 
-Install with npm ci, then run npm run dev. Keep credentials in an ignored .env.local file. Never use NEXT_PUBLIC_ for service credentials.
+Use Node 22.13 or newer, run `npm ci` and `npm run dev`. Keep development settings in ignored environment files and use a separate test database and bucket. See [Cloudflare deployment](docs/cloudflare.md) for configuration, verification and rollback. A Git push alone does not release the Worker.
 
-Required configuration: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY, PAYSTACK_SECRET_KEY, NEXT_PUBLIC_SITE_URL, R2_ENDPOINT, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, RESEND_API_KEY, RESEND_FROM_EMAIL, CRON_SECRET. Use a dedicated random GUEST_SESSION_SECRET for guest cookies (otherwise the server service-role key is used). Existing optional CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL and ADMIN_NOTIFICATION_EMAIL settings remain supported.
+- Configure `KP_DATABASE_URL` with the restricted Worker login, `KP_GUEST_SIGNING_KEY` with a dedicated random secret, and `NEXT_PUBLIC_SITE_URL` with the public origin.
+- Set `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CRON_SECRET`. Optional recipients include `CONTACT_TO_EMAIL`, `ADMIN_NOTIFICATION_EMAIL` and `STUDIO_REPLY_TO_EMAIL`.
+- Set `R2_ENDPOINT`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. Keep the bucket private. Public covers and MP3 previews use unique filenames and a 30-day cache. Paid files require a verified entitlement.
+- Keep the existing `STUDIO_VAPID_PUBLIC_KEY` and `STUDIO_VAPID_PRIVATE_KEY` pair across deployments so installed phones can keep receiving alerts. Only the public half is shared with subscribing browsers.
 
-## Security rollout
+## Database and access
 
-Read [SECURITY_AUDIT.md](SECURITY_AUDIT.md) before deployment. Run the read-only [database inspection](supabase/security-inspection.sql), validate existing RLS/storage policies, and apply all three [migrations](supabase/migrations) in filename order in staging before production: payment/rate-limit functions, access-control restrictions, then the receipt outbox. Coordinate application and database rollout under a maintenance window. Required database functions fail closed if missing. The migration was tested against a local fixture; confirm compatibility with the actual schema and reconcile duplicate historical references.
+The store uses PostgreSQL directly. `scripts/postgres/bootstrap.mjs` builds the schema for an empty database, reusing reviewed SQL from the historical migrations. Use the database owner for setup only, with a separate `kp_store_app` role and a restricted login that inherits its permissions. Never apply the bootstrap to the live store. Run `scripts/postgres/check.sql` only on an isolated restore.
 
-New checkout quotes expire after 30 minutes. Callback and webhook share atomic, signature-checked fulfillment. Receipt links open downloads automatically using the checkout email and payment reference. Browsing, previews, carts and favorites do not require email or signup. Guest sessions are server-signed; unverified old guest UUIDs are not adopted, so old carts/favorites reset once at rollout. Test-order bypasses are disabled; production fulfillment requires Paystack live-domain transactions. Existing unsigned in-flight payments need reconciliation during rollout. Refund controls record refunds already completed in Paystack; they do not move money.
+Administrators sign in with a one-time email code on the requesting device. Customers browse as guests and supply email at checkout. Old signed guest cookies can be verified locally and reissued under the new signing key. The checkout quote lasts 30 minutes. Callback and webhook share atomic fulfillment. Refund controls record a refund already completed in Paystack.
 
-Receipts are queued transactionally and attempted immediately; an authenticated cron retries failures. The supplied cron runs daily, so configure a faster schedule if required before launch. Abandoned-cart emails are disabled until verified recipient opt-in is implemented.
-
-Run `node scripts/security-preflight.mjs` for read-only database permission/configuration checks. It records no credentials or customer values. The owner applied the three migrations on 6 November; follow-up checks confirm required functions and anonymous restrictions. Missing functions deliberately fail closed on other deployments.
+Receipts are queued and attempted immediately. Scheduled retries require explicit enablement. Leave abandoned-cart messages disabled. The original [security audit](SECURITY_AUDIT.md) documents the earlier architecture.
 
 ## Public routes
 
@@ -38,4 +39,4 @@ Admin WAV and stems filenames are normalized into unique storage keys, so punctu
 - npm run lint — full repository lint (known existing cleanup items are recorded in the audit).
 - npm audit --omit=dev — production dependency advisories.
 
-Live payment, email, storage, admin-auth and responsive browser acceptance tests are still required before release. No deployment was performed as part of this audit.
+Run `node scripts/security-preflight.mjs` with the restricted database connection for read-only permission checks. Use `node scripts/cache-public-media.mjs` to verify public media headers. Test payment, email, device alerts and uploads separately with approved test data.

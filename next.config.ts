@@ -1,11 +1,9 @@
 import type { NextConfig } from "next"
-import { publicCoverPattern } from "./src/lib/public-media"
 import { storePages } from "./src/lib/store-routes"
-const coverPattern = publicCoverPattern(process.env.NEXT_PUBLIC_SUPABASE_URL)
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    remotePatterns: coverPattern ? [coverPattern] : [],
+    remotePatterns: [],
     maximumRedirects: 0,
     minimumCacheTTL: 86400,
     qualities: [75, 90],
@@ -32,7 +30,9 @@ const nextConfig: NextConfig = {
         { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://checkout.paystack.com" },
         { key: "Strict-Transport-Security", value: "max-age=31536000" },
       ] },
-      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      // The media handler opts successful public cover and preview responses into caching.
+      { source: "/api/:path((?!media/(?:covers|previews)/).*)", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
       { source: "/media/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/download", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       { source: "/success", headers: [{ key: "Cache-Control", value: "private, no-store" }] },

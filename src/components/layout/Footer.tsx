@@ -27,7 +27,7 @@ export default function Footer() {
           <div>
             <h3>Support</h3>
             <Link href="/beatstore/my-downloads">My downloads</Link>
-            <Link href="/beatstore/faq">Common questions</Link>
+            <Link href="/beatstore/faq">Help & FAQs</Link>
             <Link href="/beatstore/contact">
               Contact <ArrowUpRight size={13} />
             </Link>

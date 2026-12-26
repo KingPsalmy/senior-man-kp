@@ -1,14 +1,10 @@
 import { errorResponse, readJson, isUuid, RequestError } from "@/lib/security"
 import { rateLimit } from "@/lib/rate-limit"
+import { notifyStudio } from "@/lib/studio-push"
 import { NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { serviceClient } from "@/lib/admin"
 import { resend } from "@/lib/resend"
 import { upgradeRequestNotificationEmail } from "@/lib/emails/upgrade-request-notification"
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
 
 const LICENSE_PRICES: Record<string, number> = {
   basic: 30000,
@@ -28,7 +24,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Look up the purchase — this gives us beat_id, customer_email, and license_type
-    const { data: purchase, error: purchaseError } = await supabase
+    const { data: purchase, error: purchaseError } = await serviceClient()
       .from("purchases")
       .select("*, beats(title, is_exclusive_sold)")
       .eq("id", purchase_id)
@@ -53,7 +49,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check for an existing pending request to avoid duplicates
-    const { data: existingRequest } = await supabase
+    const { data: existingRequest } = await serviceClient()
       .from("upgrade_requests")
       .select("id")
       .eq("beat_id", beat_id)
@@ -67,7 +63,7 @@ export async function POST(req: NextRequest) {
 
     const priceDifference = LICENSE_PRICES.exclusive - LICENSE_PRICES[current_license_type]
 
-    const { error: insertError } = await supabase.from("upgrade_requests").insert({
+    const { error: insertError } = await serviceClient().from("upgrade_requests").insert({
       beat_id,
       customer_email,
       current_license_type,
@@ -98,6 +94,8 @@ export async function POST(req: NextRequest) {
       console.error("[upgrade request notification email error]", emailErr)
     }
 
+    notifyStudio({ event_key: "upgrade:" + crypto.randomUUID(), kind: "upgrade",
+      title: "Exclusive upgrade requested", body: String(beat?.title || "Check your upgrade email").slice(0, 120) })
     return NextResponse.json({ success: true, priceDifference })
   } catch (err) {
     console.error("[request-upgrade error]", err)

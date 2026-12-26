@@ -1,24 +1,9 @@
 import { isUuid } from "@/lib/security"
 import { NextRequest, NextResponse } from "next/server"
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3"
+import { storeBucket } from "@/lib/r2"
+import { GetObjectCommand } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
-import { createClient } from "@supabase/supabase-js"
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-
-const r2 = new S3Client({
-  region: "auto",
-  endpoint: process.env.R2_ENDPOINT!,
-  forcePathStyle: true,
-  requestChecksumCalculation: "WHEN_REQUIRED",
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
-  },
-})
+import { serviceClient } from "@/lib/admin"
 
 // Stored file URLs look like: `${R2_ENDPOINT}/${R2_BUCKET_NAME}/<key>`
 // Strip that prefix to get back the raw object key for signing.
@@ -39,7 +24,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Look up purchase by token
-  const { data: purchase, error } = await supabase
+  const { data: purchase, error } = await serviceClient()
     .from("purchases")
     .select("*")
     .eq("download_token", token)
@@ -60,7 +45,7 @@ export async function GET(req: NextRequest) {
   if (!["basic", "premium", "unlimited", "exclusive"].includes(purchase.license_type)) return NextResponse.json({ error: "Invalid license" }, { status: 403 })
 
   // Fetch the beat's actual R2 file URLs
-  const { data: beat, error: beatError } = await supabase
+  const { data: beat, error: beatError } = await serviceClient()
     .from("beats")
     .select("title, wav_url, stems_url")
     .eq("id", purchase.beat_id)
@@ -85,6 +70,7 @@ export async function GET(req: NextRequest) {
     beatFiles.push({ key: extractR2Key(beat.stems_url), label: "Stems archive" })
   }
 
+  const r2 = storeBucket()
   const signedUrls: { label: string; url: string }[] = []
 
   // Generate signed R2 GET URLs for each included file
@@ -106,26 +92,15 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // Generate signed URL for license PDF from Supabase's licenses bucket
-  const { data: pdfSigned, error: pdfError } = await supabase.storage
-    .from("licenses")
-    .createSignedUrl(`${purchase.license_type}-license.pdf`, 60 * 60)
-
-  if (pdfError) {
-    console.error(`Failed to sign PDF URL:`, pdfError)
-  } else if (pdfSigned) {
-    signedUrls.push({
-      label: "License Agreement (PDF)",
-      url: pdfSigned.signedUrl,
-    })
+  if (signedUrls.length !== beatFiles.length) {
+    return NextResponse.json({ error: "Your licensed files are temporarily unavailable" }, { status: 503 })
   }
+  const pdf = new GetObjectCommand({
+    Bucket: process.env.R2_BUCKET_NAME!,
+    Key: "store/v1/licenses/" + purchase.license_type + "-license.pdf",
+  })
+  signedUrls.push({ label: "License Agreement (PDF)", url: await getSignedUrl(r2, pdf, { expiresIn: 3600 }) })
 
-  if (signedUrls.length === 0) {
-    return NextResponse.json(
-      { error: "Files not found. Please contact support." },
-      { status: 404 }
-    )
-  }
 
   return NextResponse.json({
     success: true,

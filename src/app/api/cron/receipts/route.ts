@@ -1,4 +1,5 @@
 import { serviceClient } from "@/lib/admin"
+import { studioAfter, studioMaintenance } from "@/lib/studio-push"
 import { deliverReceipt } from "@/lib/receipts"
 import { errorResponse } from "@/lib/security"
 
@@ -8,6 +9,7 @@ export async function GET(req: Request) {
     req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`
   )
     return Response.json({ error: "Unauthorized" }, { status: 401 })
+  studioAfter(studioMaintenance)
   try {
     const { data, error } = await serviceClient()
       .from("receipt_outbox")

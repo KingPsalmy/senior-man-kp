@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
 import {
   LayoutDashboard,
+  Bell,
+  Mail,
   Disc3,
   CreditCard,
   Users,
@@ -12,9 +14,11 @@ import {
   ArrowUpRight,
   Music2,
 } from "lucide-react"
-import { supabase } from "@/lib/supabase/client"
+import { signOut } from "@/lib/admin-client"
+import { disconnectStudio } from "@/lib/studio-logout"
 const links = [
   { label: "Overview", path: "", Icon: LayoutDashboard },
+  { label: "Inbox", path: "/inbox", Icon: Mail },
   { label: "Beat library", path: "/beats", Icon: Music2 },
   { label: "Purchases", path: "/purchases", Icon: CreditCard },
   { label: "Sold beats", path: "/sold-beats", Icon: Disc3 },
@@ -28,7 +32,8 @@ export default function AdminSidebar() {
     [error, setError] = useState("")
   async function logout() {
     setBusy(true)
-    const { error } = await supabase.auth.signOut()
+    await disconnectStudio().catch(() => {})
+    const { error } = await signOut()
     if (error) {
       setError("Couldn’t sign out. Please try again.")
       setBusy(false)
@@ -40,15 +45,13 @@ export default function AdminSidebar() {
   return (
     <aside className="studio-sidebar">
       <Link href="/admin/dashboard" className="studio-brand">
-        <span>
-          KP<span>.</span>
-        </span>
+        <img src="/admin/kp-192.png" width="48" height="48" alt="" />
         <div>
           SENIOR MAN KP<small>STUDIO MANAGER</small>
         </div>
       </Link>
-      <p className="studio-nav-label">Your workspace</p>
       <nav aria-label="Admin navigation">
+        <a href="/admin/studio.html"><Bell size={19} /><span>Studio app &amp; alerts</span></a>
         {links.map(({ label, path, Icon }) => (
           <Link
             href={"/admin/dashboard" + path}
@@ -72,7 +75,6 @@ export default function AdminSidebar() {
           {busy ? "Signing out…" : "Sign out"}
         </button>
         {error && <p role="alert">{error}</p>}
-        <small>THE BUSINESS BEHIND THE MUSIC.</small>
       </div>
     </aside>
   )

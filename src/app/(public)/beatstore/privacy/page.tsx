@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           {[
             {
               title: "Information We Collect",
-              body: "At checkout we collect your legal name, artist name and email address for your purchase and license We keep order details, selected beats and licenses, payment references and payment status We also process your cart, favorites, contact messages and technical information used to secure requests You do not need a customer account or password Paystack processes payment details; we do not store your card number",
+              body: "At checkout we collect your legal name, artist name and email address for your purchase and license We keep order details, selected beats and licenses, payment references and payment status When you contact us, we keep your name, email address, message and our replies in a private inbox and use email to respond We also process your cart, favorites and technical information used to secure requests You do not need a customer account or password Paystack processes payment details; we do not store your card number",
             },
             {
               title: "How We Use Your Information",
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
             },
             {
               title: "Payment Processing",
-              body: "Paystack processes payments and returns transaction information needed to verify your order We use hosting, database, file storage and email providers, including Supabase, Cloudflare and Resend, to operate the store Google Fonts supplies fonts These providers may process relevant information outside your country Their own privacy policies apply to their services",
+              body: "Paystack processes payments and returns transaction information needed to verify your order We use hosting, database, file storage and email providers, including Neon, Cloudflare and Resend, to operate the store Google Fonts supplies fonts These providers may process relevant information outside your country Their own privacy policies apply to their services",
             },
             {
               title: "Data Retention",

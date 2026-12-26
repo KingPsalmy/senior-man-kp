@@ -1,4 +1,5 @@
 import { deliverReceipt } from "./receipts"
+import { notifyStudio, reportSale, studioAfter } from "./studio-push"
 import { serviceClient } from "./admin"
 import { verifyQuote } from "./checkout"
 import { calculateDiscount } from "./discount"
@@ -29,15 +30,28 @@ export async function fulfillPayment(transaction: Transaction) {
   const { data, error } = await serviceClient().rpc("fulfill_verified_order", {
     p_quote: { ...quote, freeItems },
   })
-  if (error || !data)
+  if (error || !data) {
+    if (transaction.domain === "live") notifyStudio({
+      event_key: "fulfillment:" + quote.reference, kind: "fulfillment",
+      title: "Payment needs attention", body: "Check the verified payment against your orders",
+    })
     throw new RequestError(
       "Payment received but fulfillment needs attention. Keep your reference and contact support.",
       503,
     )
+  }
+  // Let a webhook or callback recover a missed alert on a recent payment.
+  // The unique sale key prevents duplicate notifications for the same order.
+  if (transaction.domain === "live" && (data.created || Date.parse(transaction.paid_at) > Date.now() - 86400000))
+    studioAfter(() => reportSale(quote.reference))
   // Retry durable receipts on callbacks/webhooks as well as through the cron worker.
-  await deliverReceipt(quote.reference).catch(() =>
-    console.error("[receipt queued for retry]", quote.reference),
-  )
+  await deliverReceipt(quote.reference).catch(() => {
+    console.error("[receipt queued for retry]", quote.reference)
+    if (transaction.domain === "live") notifyStudio({
+      event_key: "receipt:" + quote.reference, kind: "receipt",
+      title: "Receipt delayed", body: "A paid order is waiting for an email retry",
+    })
+  })
   // Never let a mail-provider failure roll back or duplicate the paid purchase.
   if (data.created) {
     // Keep sale notifications, using only signed catalog data and verified buyers.

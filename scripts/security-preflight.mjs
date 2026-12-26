@@ -1,93 +1,46 @@
-// Read-only deployment audit: never prints credentials or customer records.
+// Use the same restricted connection as the Worker. Do not print connection
+// strings, user records or provider messages (which may contain credentials).
 import nextEnv from "@next/env"
-import fs from "node:fs/promises"
-nextEnv.loadEnvConfig(process.cwd())
-const base = process.env.NEXT_PUBLIC_SUPABASE_URL
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-const service = process.env.SUPABASE_SERVICE_ROLE_KEY
-if (!base || !anon || !service)
-  throw new Error("Supabase configuration is incomplete")
-async function read(path, key = anon) {
-  const response = await fetch(base + path, {
-    headers: { apikey: key, Authorization: "Bearer " + key },
-    signal: AbortSignal.timeout(20000),
-  })
-  let data
-  try {
-    data = await response.json()
-  } catch {
-    data = null
+import { neon } from "@neondatabase/serverless"
+import { tables } from "./postgres/bootstrap.mjs"
+
+nextEnv.loadEnvConfig(process.cwd(), true)
+const url = process.env.KP_DATABASE_URL
+if (!url) throw Error("Set KP_DATABASE_URL to the restricted store connection")
+
+const expected = [...tables, "admin_sessions", "admin_challenges", "studio_alerts",
+  "studio_devices", "studio_deliveries", "studio_messages", "studio_replies"]
+const functions = ["consume_request_limit", "increment_play_count", "fulfill_verified_order",
+  "claim_receipt", "record_completed_refund", "studio_overview", "studio_customers", "claim_studio_notifications"]
+
+try {
+  const sql = neon(url)
+  const [checks] = await sql`
+    select
+      (select not (rolsuper or rolcreaterole or rolcreatedb or rolbypassrls)
+        from pg_roles where rolname = current_user)
+        and pg_has_role(current_user, 'kp_store_app', 'usage')
+        and not has_schema_privilege(current_user, 'public', 'CREATE') as restricted_login,
+      (select count(*) from pg_class where relnamespace='public'::regnamespace
+        and relname=any(${expected}::text[]) and relkind='r' and relrowsecurity
+        and relowner <> current_user::regrole) = ${expected.length} as protected_tables,
+      (select count(distinct proname) from pg_proc where pronamespace='public'::regnamespace
+        and proname=any(${functions}::text[]) and has_function_privilege(current_user,oid,'execute'))
+        = ${functions.length} as store_functions,
+      not has_any_column_privilege(current_user,'public.admin_users','INSERT,UPDATE')
+        and not has_table_privilege(current_user,'public.admin_users','DELETE')
+        and has_table_privilege(current_user,'public.admin_users','SELECT') as admin_read_only,
+      not has_any_column_privilege(current_user,'public.purchases','INSERT,UPDATE')
+        and not has_table_privilege(current_user,'public.purchases','DELETE')
+        and not has_column_privilege(current_user,'public.orders','download_tokens','UPDATE')
+        and not has_column_privilege(current_user,'public.orders','status','UPDATE') as guarded_fulfillment
+  `
+  for (const [key, value] of Object.entries(checks)) {
+    console.log(key, value === true ? "PASS" : "FAIL")
+    if (value !== true) process.exitCode = 1
   }
-  return { status: response.status, data }
+} catch (error) {
+  const code = /^[A-Z0-9]{5}$/.test(error?.code) ? error.code : "connection or query error"
+  console.error("Could not complete read-only database checks", code)
+  process.exitCode = 1
 }
-const report = {
-  checkedAt: new Date().toISOString(),
-  configuration: {},
-  anonymousReads: {},
-  privateColumns: {},
-  functions: {},
-  storage: [],
-}
-for (const name of [
-  "DATABASE_URL",
-  "SUPABASE_DB_URL",
-  "SUPABASE_ACCESS_TOKEN",
-  "CRON_SECRET",
-  "NEXT_PUBLIC_SITE_URL",
-  "R2_ENDPOINT",
-  "R2_BUCKET_NAME",
-  "RESEND_FROM_EMAIL",
-])
-  report.configuration[name] = !!process.env[name]
-for (const [table, column] of [
-  ["purchases", "id"],
-  ["orders", "id"],
-  ["admin_users", "id"],
-  ["guests", "guest_id"],
-  ["cart_items", "beat_id"],
-  ["favorites", "beat_id"],
-]) {
-  const { status, data } = await read(
-    "/rest/v1/" + table + "?select=" + column + "&limit=1",
-  )
-  report.anonymousReads[table] = {
-    status,
-    returnsRows: Array.isArray(data) && data.length > 0,
-    errorCode: data?.code,
-  }
-}
-const columns = await read("/rest/v1/beats?select=wav_url,stems_url&limit=0")
-report.privateColumns = {
-  status: columns.status,
-  selectAllowed: columns.status === 200,
-  errorCode: columns.data?.code,
-}
-for (const [role, key] of [
-  ["anon", anon],
-  ["service", service],
-]) {
-  const { status, data } = await read("/rest/v1/", key)
-  report.functions[role] = {
-    status,
-    paths: Object.keys(data?.paths ?? {}).filter((p) => p.startsWith("/rpc/")),
-  }
-  if (role === "service")
-    report.schema = Object.fromEntries(
-      Object.entries(data?.definitions ?? {}).map(([name, definition]) => [
-        name,
-        {
-          required: definition.required,
-          columns: Object.keys(definition.properties ?? {}),
-        },
-      ]),
-    )
-}
-const buckets = await read("/storage/v1/bucket", service)
-report.storage = Array.isArray(buckets.data)
-  ? buckets.data.map((b) => ({ name: b.name, public: b.public }))
-  : [{ status: buckets.status }]
-await fs.writeFile(
-  "security-preflight.json",
-  JSON.stringify(report, null, 2) + "\n",
-)
-console.log(JSON.stringify(report, null, 2))

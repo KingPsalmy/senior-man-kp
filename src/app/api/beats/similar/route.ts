@@ -11,9 +11,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Missing beat_id" }, { status: 400 })
   }
 
-  const supabase = serviceClient()
+  const db = serviceClient()
   // Get the original beat's attributes
-  const { data: beat } = await supabase
+  const { data: beat } = await db
     .from("beats")
     .select("genre, bpm, key, mood")
     .eq("is_published", true)
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Find similar available beats
-  const { data: similar } = await supabase
+  const { data: similar } = await db
     .from("beats")
     .select(PUBLIC_BEAT_FIELDS)
     .eq("is_published", true)
@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
   // If not enough similar, fill with same genre
   let results = similar ?? []
   if (results.length < 4) {
-    const { data: fallback } = await supabase
+    const { data: fallback } = await db
       .from("beats")
       .select(PUBLIC_BEAT_FIELDS)
       .eq("is_published", true)

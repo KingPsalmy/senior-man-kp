@@ -1,3 +1,4 @@
+import { mediaType } from "@/lib/media-key"
 import { requireAdmin } from "@/lib/admin"
 import { errorResponse, readJson, RequestError } from "@/lib/security"
 import { NextRequest, NextResponse } from "next/server"
@@ -21,21 +22,23 @@ export async function POST(req: NextRequest) {
     await requireAdmin(req)
     const { path, contentType } = await readJson(req)
 
-    if (typeof path !== "string" || path.length > 250 || !/^(wavs|stems)\/[a-zA-Z0-9_ .()-]+\.(wav|zip)$/i.test(path) || path.includes("..")) {
+    const media = typeof path === "string" && path.startsWith("store/v1/") ? mediaType(path.slice(9)) : null
+    if (media && contentType !== media) throw new RequestError("Invalid media type")
+    if (typeof path !== "string" || path.length > 250 || !media && !/^(wavs|stems)\/[a-zA-Z0-9_ .()-]+\.(wav|zip)$/i.test(path) || path.includes("..")) {
       return NextResponse.json({ error: "Invalid WAV or stems path" }, { status: 400 })
     }
 
-    if (contentType !== undefined && (typeof contentType !== "string" || !["audio/wav", "audio/x-wav", "audio/wave", "application/zip", "application/x-zip-compressed", "application/octet-stream"].includes(contentType))) throw new RequestError("Invalid file type")
+    if (!media && contentType !== undefined && (typeof contentType !== "string" || !["audio/wav", "audio/x-wav", "audio/wave", "application/zip", "application/x-zip-compressed", "application/octet-stream"].includes(contentType))) throw new RequestError("Invalid file type")
 
     const command = new PutObjectCommand({
       Bucket: process.env.R2_BUCKET_NAME!,
       Key: path,
-      ContentType: contentType || "application/octet-stream",
+      ContentType: typeof contentType === "string" ? contentType : "application/octet-stream",
     })
 
     const signedUrl = await getSignedUrl(r2, command, { expiresIn: 600 })
 
-    const fileUrl = `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${path}`
+    const fileUrl = media ? "/api/media/" + path.slice(9) : `${process.env.R2_ENDPOINT}/${process.env.R2_BUCKET_NAME}/${path}`
 
     return NextResponse.json({ success: true, signedUrl, fileUrl })
   } catch (err: any) {

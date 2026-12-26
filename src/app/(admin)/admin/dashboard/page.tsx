@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { dashboardData, getSession, signOut } from "@/lib/admin-client"
 import Link from "next/link"
 
 
@@ -37,7 +37,7 @@ export default function AdminDashboard() {
   const [loadingStats, setLoadingStats] = useState(true)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: any } }) => {
+    getSession().then(({ data }: { data: { session: any } }) => {
       if (!data.session) router.push("/admin/login")
       else {
         setChecking(false)
@@ -49,11 +49,7 @@ export default function AdminDashboard() {
   async function fetchDashboardData() {
     setLoadingStats(true)
 
-    const { data } = await supabase
-      .from("orders")
-      .select("id, email, total, status, items, created_at, paystack_reference")
-      .eq("status", "paid")
-      .order("created_at", { ascending: false })
+    const { data } = await dashboardData("overview")
 
     const orders = (data ?? []) as Order[]
     const realOrders = orders.filter((o) => !isTestOrder(o))
@@ -63,10 +59,7 @@ export default function AdminDashboard() {
     const uniqueEmails = new Set(realOrders.map((o: Order) => o.email))
     const totalCustomers = uniqueEmails.size
 
-    const { count: totalBeats } = await supabase
-      .from("beats")
-      .select("*", { count: "exact", head: true })
-      .eq("is_published", true)
+    const { count: totalBeats } = await dashboardData("published")
 
     setStats({ totalRevenue, totalOrders, totalCustomers, totalBeats: totalBeats ?? 0 })
     setRecentOrders(orders.slice(0, 10))
@@ -74,7 +67,7 @@ export default function AdminDashboard() {
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await signOut()
     router.push("/admin/login")
   }
 
@@ -149,7 +142,7 @@ export default function AdminDashboard() {
         <div style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-subtle)", borderRadius: "8px", overflow: "hidden" }}>
           <div className="admin-section-header" style={{ padding: "20px 24px", borderBottom: "1px solid var(--border-subtle)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <h2 className="admin-section-title" style={{ color: "var(--text-primary)", fontSize: "1.05rem", fontWeight: 700, fontFamily: "var(--font-ui)" }}>
-              Recent Orders
+              Recent orders
             </h2>
             <Link href="/admin/dashboard/purchases" className="admin-view-all" style={{ color: "var(--gold)", fontSize: "0.85rem", fontFamily: "var(--font-ui)", textDecoration: "none" }}>
               View all →

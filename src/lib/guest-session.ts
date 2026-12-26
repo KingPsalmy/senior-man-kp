@@ -5,8 +5,7 @@ export const GUEST_COOKIE =
   process.env.NODE_ENV === "production" ? "__Host-kp_guest" : "kp_guest"
 const MAX_AGE = 365 * 24 * 60 * 60
 function secret() {
-  const key =
-    process.env.GUEST_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+  const key = process.env.KP_GUEST_SIGNING_KEY || process.env.GUEST_SESSION_SECRET
   if (!key)
     throw new RequestError("Guest sessions are temporarily unavailable", 503)
   return key
@@ -15,7 +14,7 @@ export function signGuest(id: string, expires = Date.now() + MAX_AGE * 1000) {
   const payload = `guest-v1:${id}:${expires}`
   return `${id}.${expires}.${createHmac("sha256", secret()).update(payload).digest("hex")}`
 }
-export function verifyGuest(value: string | undefined): string | null {
+function verifyWithKey(value: string | undefined, key: string | undefined): string | null {
   const [id, expiry, signature, extra] = (value || "").split(".")
   if (
     extra ||
@@ -27,11 +26,14 @@ export function verifyGuest(value: string | undefined): string | null {
   return validSignature(
     `guest-v1:${id}:${expiry}`,
     signature,
-    secret(),
+    key,
     "sha256",
   )
     ? id
     : null
+}
+export function verifyGuest(value: string | undefined): string | null {
+  return verifyWithKey(value, secret())
 }
 export function guestSession(req: Request) {
   const value = req.headers
@@ -41,7 +43,10 @@ export function guestSession(req: Request) {
     .find((c) => c.startsWith(`${GUEST_COOKIE}=`))
     ?.slice(GUEST_COOKIE.length + 1)
   const existing = verifyGuest(value)
-  const id = existing || randomUUID()
+  // Verify legacy guest cookies locally once, then re-sign with the independent
+  // store key. No database request or old account is needed for verification.
+  const previous = process.env.GUEST_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
+  const id = existing || verifyWithKey(value, previous) || randomUUID()
   return {
     id,
     cookie: existing

@@ -3,65 +3,32 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { signInStep } from "@/lib/admin-client"
 import LoginBackdrop from "@/components/admin/LoginBackdrop"
 
 export default function AdminLoginPage() {
   const router = useRouter()
   const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [code, setCode] = useState("")
+  const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  const [forgotLoading, setForgotLoading] = useState(false)
-  const [forgotSent, setForgotSent] = useState(false)
-
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setError("")
-
     try {
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
-
-      if (authError || !data.session) {
-        setError(authError?.message || "Invalid email or password.")
+      if (!sent) {
+        await signInStep({ email })
+        setSent(true)
         return
       }
-
-      const { data: admin } = await supabase.from("admin_users").select("id").eq("email", data.user.email!).maybeSingle()
-      if (!admin) {
-        await supabase.auth.signOut()
-        setError("This account does not have administrator access.")
-        return
-      }
-      router.push("/admin/dashboard")
+      await signInStep({ code })
+      router.replace("/admin/dashboard")
       router.refresh()
-    } catch {
-      setError("Something went wrong. Please try again.")
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function handleForgotPassword() {
-    if (!email) {
-      setError("Enter your email above first, then click Forgot password.")
-      return
-    }
-    setForgotLoading(true)
-    setError("")
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/admin/auth/callback`,
-    })
-    setForgotLoading(false)
-    if (error) {
-      setError(error.message)
-      return
-    }
-    setForgotSent(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Please try again")
+    } finally { setLoading(false) }
   }
 
   const inputStyle: React.CSSProperties = {
@@ -81,7 +48,10 @@ export default function AdminLoginPage() {
       padding: "24px",
     }}>
       <LoginBackdrop />
-      <section className="login-intro"><Link href="/beatstore" className="eyebrow">SENIOR MAN KP / STUDIO</Link><h1>Behind every<br/>great record</h1><p>Your catalog · Your artists · Your business<br/>Welcome back to your studio</p><Link href="/beatstore" className="text-link">Return to the storefront ↗</Link></section>
+      <section className="login-intro">
+        <h1>Studio <em>Manager</em></h1>
+        <Link href="/beatstore" className="text-link">View Beat Store ↗</Link>
+      </section>
       <div className="login-card" style={{
         width: "100%", maxWidth: "420px",
         backgroundColor: "var(--bg-card)",
@@ -92,17 +62,9 @@ export default function AdminLoginPage() {
         {/* Gold top line */}
         <div style={{ position: "absolute", top: 0, left: "40px", right: "40px", height: "1px", background: "linear-gradient(90deg, transparent, rgba(201,168,76,0.5), transparent)" }} />
 
-        {/* Logo */}
-        <div style={{ textAlign: "center", marginBottom: "36px" }}>
-          <div style={{ color: "var(--text-muted)", fontSize: "0.65rem", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "var(--font-mono)", marginBottom: "6px" }}>
-            Senior Man
-          </div>
-          <div style={{ background: "linear-gradient(135deg, #C9A84C, #F5D98B)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", fontSize: "2.8rem", fontWeight: 800, fontFamily: "var(--font-ui)", lineHeight: 1 }}>
-            KP
-          </div>
-          <div style={{ color: "var(--text-secondary)", fontSize: "0.78rem", fontFamily: "var(--font-mono)", letterSpacing: "0.2em", textTransform: "uppercase", marginTop: "8px" }}>
-            Admin Portal
-          </div>
+        <div className="login-identity">
+          <img src="/admin/kp-192.png" width="52" height="52" alt="Senior Man KP" />
+          Admin sign in
         </div>
 
         {error && (
@@ -127,6 +89,7 @@ export default function AdminLoginPage() {
               id="admin-email"
               type="email"
               value={email}
+              readOnly={sent}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@example.com"
               required
@@ -135,21 +98,23 @@ export default function AdminLoginPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="admin-password" style={{ display: "block", color: "var(--text-secondary)", fontSize: "0.7rem", fontFamily: "var(--font-mono)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" }}>
-              Password
+          {sent && <div>
+            <label htmlFor="admin-code" style={{ display: "block", color: "var(--text-secondary)", fontSize: "0.7rem", fontFamily: "var(--font-mono)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: "8px" }}>
+              Email code · expires in 10 minutes
             </label>
             <input
-              id="admin-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              id="admin-code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{8}"
+              value={code}
+              onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))}
+              autoFocus
               required
-              autoComplete="current-password"
               style={inputStyle}
             />
-          </div>
+          </div>}
 
           <button
             type="submit"
@@ -166,27 +131,11 @@ export default function AdminLoginPage() {
               transition: "all 0.2s",
             }}
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Please wait…" : sent ? "Sign in" : "Send code"}
           </button>
 
-          <div style={{ textAlign: "center", marginTop: "4px" }}>
-            {forgotSent ? (
-              <span style={{ color: "#4ade80", fontSize: "0.78rem", fontFamily: "var(--font-ui)" }}>
-                Reset link sent — check your email
-              </span>
-            ) : (
-              <span
-                onClick={handleForgotPassword}
-                style={{
-                  color: "var(--gold)", fontSize: "0.78rem",
-                  fontFamily: "var(--font-ui)", cursor: forgotLoading ? "default" : "pointer",
-                  opacity: forgotLoading ? 0.6 : 1,
-                }}
-              >
-                {forgotLoading ? "Sending..." : "Forgot password?"}
-              </span>
-            )}
-          </div>
+          {sent && <button type="button" disabled={loading} onClick={() => { setSent(false); setCode(""); setError("") }}
+            style={{ background: "none", border: 0, color: "var(--gold)", cursor: "pointer" }}>Change email or request another code</button>}
         </form>
       </div>
     </main>

@@ -1,10 +1,11 @@
 "use client"
 
 import AdminSidebar from "@/components/admin/AdminSidebar"
+import { disconnectStudio } from "@/lib/studio-logout"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { getSession, signOut } from "@/lib/admin-client"
 import Link from "next/link"
 
 
@@ -12,15 +13,8 @@ export default function SettingsPage() {
   const router = useRouter()
   const [checking, setChecking] = useState(true)
   const [adminEmail, setAdminEmail] = useState("")
-  const [currentPassword, setCurrentPassword] = useState("")
-  const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
-  const [passwordLoading, setPasswordLoading] = useState(false)
-  const [passwordSuccess, setPasswordSuccess] = useState(false)
-  const [passwordError, setPasswordError] = useState("")
-
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: any } }) => {
+    getSession().then(({ data }: { data: { session: any } }) => {
       if (!data.session) router.push("/admin/login")
       else {
         setChecking(false)
@@ -29,38 +23,9 @@ export default function SettingsPage() {
     })
   }, [router])
 
-  async function handlePasswordChange(e: React.FormEvent) {
-    e.preventDefault()
-    setPasswordError("")
-    setPasswordSuccess(false)
-
-    if (newPassword !== confirmPassword) {
-      setPasswordError("New passwords do not match.")
-      return
-    }
-    if (newPassword.length < 8) {
-      setPasswordError("Password must be at least 8 characters.")
-      return
-    }
-
-    setPasswordLoading(true)
-
-    const { error } = await supabase.auth.updateUser({ password: newPassword })
-
-    if (error) {
-      setPasswordError(error.message)
-    } else {
-      setPasswordSuccess(true)
-      setCurrentPassword("")
-      setNewPassword("")
-      setConfirmPassword("")
-    }
-
-    setPasswordLoading(false)
-  }
-
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await disconnectStudio(true).catch(() => {})
+    await signOut(true)
     router.push("/admin/login")
   }
 
@@ -69,15 +34,6 @@ export default function SettingsPage() {
       <span style={{ color: "var(--text-muted)", fontFamily: "var(--font-mono)", fontSize: "0.95rem" }}>Loading...</span>
     </div>
   )
-
-  const inputStyle = {
-    width: "100%", padding: "12px 14px",
-    backgroundColor: "var(--bg-elevated)",
-    border: "1px solid var(--border-dim)",
-    borderRadius: "4px", color: "var(--text-primary)",
-    fontSize: "0.92rem", fontFamily: "var(--font-ui)",
-    outline: "none", boxSizing: "border-box" as const,
-  }
 
   const labelStyle = {
     display: "block", color: "var(--text-muted)",
@@ -126,71 +82,9 @@ export default function SettingsPage() {
                 {adminEmail}
               </div>
               <p className="admin-settings-hint" style={{ color: "var(--text-muted)", fontSize: "0.78rem", fontFamily: "var(--font-ui)", marginTop: "8px" }}>
-                This is your login email. Contact Supabase to change it.
+                Sign-in codes are sent to this address
               </p>
             </div>
-          </div>
-
-          {/* Change Password */}
-          <div className="admin-settings-card" style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-subtle)", borderRadius: "8px", padding: "28px" }}>
-            <h2 className="admin-settings-title" style={{ color: "var(--text-primary)", fontSize: "1.05rem", fontWeight: 700, fontFamily: "var(--font-ui)", marginBottom: "20px" }}>
-              Change Password
-            </h2>
-
-            <form onSubmit={handlePasswordChange} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              <div>
-                <label className="admin-settings-label" style={labelStyle}>New Password</label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Min. 8 characters"
-                  required
-                  className="admin-settings-input"
-                  style={inputStyle}
-                />
-              </div>
-              <div>
-                <label className="admin-settings-label" style={labelStyle}>Confirm New Password</label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repeat new password"
-                  required
-                  className="admin-settings-input"
-                  style={inputStyle}
-                />
-              </div>
-
-              {passwordError && (
-                <div className="admin-settings-alert" style={{ backgroundColor: "rgba(255,50,50,0.08)", border: "1px solid rgba(255,50,50,0.2)", borderRadius: "4px", padding: "11px 14px", color: "#ff6b6b", fontSize: "0.85rem", fontFamily: "var(--font-ui)" }}>
-                  {passwordError}
-                </div>
-              )}
-
-              {passwordSuccess && (
-                <div className="admin-settings-alert" style={{ backgroundColor: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.2)", borderRadius: "4px", padding: "11px 14px", color: "#4ade80", fontSize: "0.85rem", fontFamily: "var(--font-ui)" }}>
-                  Password updated successfully.
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={passwordLoading}
-                className="admin-settings-submit"
-                style={{
-                  padding: "13px", background: passwordLoading ? "var(--bg-elevated)" : "linear-gradient(135deg, #C9A84C, #F5D98B)",
-                  border: "none", borderRadius: "4px",
-                  color: passwordLoading ? "var(--text-muted)" : "#000",
-                  fontSize: "0.85rem", fontWeight: 800,
-                  fontFamily: "var(--font-ui)", letterSpacing: "0.1em",
-                  textTransform: "uppercase", cursor: passwordLoading ? "not-allowed" : "pointer",
-                }}
-              >
-                {passwordLoading ? "Updating..." : "Update Password"}
-              </button>
-            </form>
           </div>
 
           {/* Store Info */}
@@ -220,7 +114,7 @@ export default function SettingsPage() {
               Danger Zone
             </h2>
             <p className="admin-settings-hint" style={{ color: "var(--text-muted)", fontSize: "0.88rem", fontFamily: "var(--font-ui)", marginBottom: "16px", lineHeight: 1.6 }}>
-              Sign out of all devices and end your current session.
+              End your sessions and stop alerts on every device
             </p>
             <button
               onClick={handleLogout}
@@ -235,7 +129,7 @@ export default function SettingsPage() {
                 letterSpacing: "0.06em", textTransform: "uppercase",
               }}
             >
-              Sign Out
+              Sign out everywhere
             </button>
           </div>
         </div>

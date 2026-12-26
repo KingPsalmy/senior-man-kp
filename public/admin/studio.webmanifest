@@ -1,0 +1,14 @@
+{
+  "id": "/admin/studio.html",
+  "start_url": "/admin/studio.html",
+  "scope": "/admin/",
+  "name": "Senior Man KP – Beat Store",
+  "short_name": "KP Beat Store",
+  "display": "standalone",
+  "theme_color": "#101a14",
+  "background_color": "#0c110e",
+  "icons": [
+    { "src": "/admin/kp-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/admin/kp-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}

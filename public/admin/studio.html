@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101a14">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KP Beat Store">
+  <title>Senior Man KP – Beat Store</title>
+  <link rel="manifest" href="/admin/studio.webmanifest">
+  <link rel="apple-touch-icon" href="/admin/kp-192.png">
+  <link rel="icon" href="/admin/kp-192.png">
+  <link rel="stylesheet" href="/admin/studio.css">
+  <script defer src="/admin/inbox.js"></script>
+  <script defer src="/admin/studio.js"></script>
+</head>
+<body>
+  <header><div class="wrap row"><div class="brand"><img src="/admin/kp-192.png" width="46" height="46" alt="KP"><div>Senior Man KP<small>Beat Store</small></div></div>
+    <a class="store" href="/beatstore" target="_blank" rel="noopener">View store ↗</a></div></header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to sign in</noscript>
+    <p id="status" role="status">Opening your studio…</p>
+    <button id="retry" hidden>Try again</button>
+    <aside id="installation" hidden><button id="install">Install app ↓</button><p id="help" hidden>In Chrome, open the ⋮ menu and choose Install app or Add to Home screen. On iPhone, tap Share in Safari, then Add to Home Screen</p></aside>
+    <div id="login" hidden>
+      <div class="portrait"><div><h1>Beat Store</h1></div></div>
+      <form id="signin" method="post" action="/api/admin/session">
+        <label>Email<input type="email" name="email" autocomplete="username" required></label>
+        <label id="codeLabel" hidden>Email code<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" disabled></label>
+        <button class="gold" type="submit">Send code</button>
+        <button id="resetCode" type="button" hidden>Change email or request another code</button>
+      </form>
+    </div>
+    <div id="home" hidden>
+      <div class="row heading"><h1>Beat Store</h1><button id="refresh" aria-label="Refresh sales and notifications">Refresh ↻</button></div>
+      <section class="panel" id="selected" hidden>
+        <div class="row"><h2>Sale details</h2><button id="dismiss">Close</button></div>
+        <div id="selection"></div>
+      </section>
+      <section id="featured" hidden>
+        <small>Latest sale</small>
+        <div id="latest"></div>
+      </section>
+      <nav aria-label="Manage your studio">
+        <a href="#inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Inbox<span id="unread" hidden></span></a>
+        <a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>Dashboard</a>
+        <a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l12-2v12M9 9l12-2"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="15" r="3"/></svg>Beat library</a>
+        <a href="#purchases"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h3"/></svg>Purchases</a>
+        <a href="#customers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M16 4a4 4 0 010 8M18 15q4 1 4 6"/></svg>Customers</a>
+        <a href="#sold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 017-7M19 12a7 7 0 01-7 7"/></svg>Sold beats</a>
+        <a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m6 0h3M3 17h3m6 0h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Alerts</a>
+      </nav>
+      <section class="panel" id="browse" hidden>
+        <div class="row"><h2 id="view-title" tabindex="-1"></h2><a href="#home">Close ×</a></div>
+        <p id="view-status" role="status"></p>
+        <div id="results"></div>
+        <div class="actions"><button id="previous" hidden>← Previous</button><button id="next" hidden>Next →</button></div>
+      </section>
+      <div class="columns">
+        <div>
+          <section class="panel" id="settings">
+            <h2>Notifications</h2>
+            <p id="permission"></p>
+            <div class="actions"><button id="toggle" class="gold" hidden>Enable notifications</button><button id="test" hidden>Send test</button></div>
+            <label id="digest" hidden><input id="daily" type="checkbox"> Daily sales summary</label>
+            <p id="feedback" role="status"></p>
+          </section>
+          <section class="panel" id="earlier"><div class="row"><h2>Earlier sales</h2><a href="#purchases">View all →</a></div><div id="sales"></div></section>
+        </div>
+        <section class="panel"><h2>Activity</h2><div id="history"></div></section>
+      </div>
+      <a id="full" href="/admin/dashboard">Full web dashboard ↗</a>
+      <button id="logout">Sign out of this device</button>
+    </div>
+  </main>
+</body>
+</html>

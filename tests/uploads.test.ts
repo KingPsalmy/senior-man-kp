@@ -1,10 +1,9 @@
+import { adminHeaders, queryOf, results } from "./neon-fixture"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { NextRequest } from "next/server"
 import { prepareAudioUpload, validateStemsArchive } from "../src/lib/upload-path"
 
-process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.invalid"
-process.env.SUPABASE_SERVICE_ROLE_KEY = "test-placeholder"
 process.env.R2_ENDPOINT = "https://storage.example.invalid"
 process.env.R2_ACCESS_KEY_ID = "test-placeholder"
 process.env.R2_SECRET_ACCESS_KEY = "test-placeholder"
@@ -34,21 +33,20 @@ test("upload signing requires an admin, rejects unsafe paths and signs valid WAV
   const original = globalThis.fetch
   let admin = true
   let requests = 0
-  globalThis.fetch = async (input) => {
+  globalThis.fetch = async (_input, init) => {
     requests++
-    const url = String(input)
-    if (url.startsWith("https://test.invalid/auth/v1/user")) return Response.json({ id: "admin", email: "admin@example.com" })
-    assert.ok(url.startsWith("https://test.invalid/rest/v1/admin_users"), "No actual storage request should be made")
-    return Response.json(admin ? { id: "admin" } : null)
+    const { query } = queryOf(init)
+    assert.match(query, /from public.admin_sessions.*join public.admin_users/)
+    return results(admin ? [{ id: "admin", email: "admin@example.invalid" }] : [])
   }
   const request = (body: object, authorized = true) => new NextRequest("https://example.com/api/admin/upload-stems", {
-    method: "POST", headers: authorized ? { authorization: "Bearer test-token", "content-type": "application/json" } : {}, body: JSON.stringify(body),
+    method: "POST", headers: authorized ? adminHeaders : {}, body: JSON.stringify(body),
   })
   try {
     assert.equal((await POST(request({}, false))).status, 401)
     assert.equal(requests, 0)
     admin = false
-    assert.equal((await POST(request({}))).status, 403)
+    assert.equal((await POST(request({}))).status, 401)
     admin = true
     for (const path of ["wavs/../secret.wav", "other/test.wav", "wavs/file.exe"]) {
       assert.equal((await POST(request({ path, contentType: "audio/wav" }))).status, 400)

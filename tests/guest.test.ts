@@ -1,3 +1,4 @@
+import { queryOf, results } from "./neon-fixture"
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
@@ -65,19 +66,17 @@ test("origin checks use the browser target host without trusting forwarded hosts
   assert.throws(() => requireSameOrigin(new Request(url, { headers: { host: headers.host, "content-type": "application/json" } })), /Cross-site/)
 })
 test("guest endpoint scopes changes to its signed session regardless of caller-supplied IDs", async () => {
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.invalid"
-  process.env.SUPABASE_SERVICE_ROLE_KEY = "test-only-placeholder"
   const { POST } = await import("../src/app/api/guest/route")
   const original = globalThis.fetch
   let removed = false
   globalThis.fetch = async (input, init) => {
-    const url = String(input)
-    if (url.includes("consume_request_limit")) return Response.json(true)
-    assert.equal(init?.method, "DELETE")
-    assert.ok(url.includes(`guest_id=eq.${id}`))
-    assert.ok(!url.includes("victim"))
+    const { query, params } = queryOf(init)
+    if (query.includes("consume_request_limit")) return results([{ result: true }])
+    assert.match(query, /^delete from public\."cart_items".*where t\."guest_id" = \$1/)
+    assert.deepEqual(params, [id])
+    assert.ok(!query.includes("victim"))
     removed = true
-    return new Response(null, { status: 204 })
+    return results()
   }
   try {
     const response = await POST(

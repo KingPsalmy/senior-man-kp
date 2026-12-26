@@ -4,7 +4,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { dashboardData, getSession, signOut } from "@/lib/admin-client"
 import Link from "next/link"
 
 type SoldBeat = {
@@ -52,7 +52,7 @@ export default function SoldBeatsPage() {
   const [showTest, setShowTest] = useState(true)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: any }) => {
+    getSession().then(({ data }: { data: any }) => {
       if (!data.session) router.push("/admin/login")
       else {
         setChecking(false)
@@ -63,11 +63,7 @@ export default function SoldBeatsPage() {
 
   async function fetchRows() {
     setLoading(true)
-    const { data } = await supabase
-      .from("purchases")
-      .select("*, beats(title)")
-      .eq("payment_status", "success")
-      .order("created_at", { ascending: false })
+    const { data } = await dashboardData("sold")
     setRows(data ?? [])
     setFiltered(data ?? [])
     setLoading(false)
@@ -95,7 +91,7 @@ export default function SoldBeatsPage() {
   }, [search, licenseFilter, showTest, rows])
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await signOut()
     router.push("/admin/login")
   }
 

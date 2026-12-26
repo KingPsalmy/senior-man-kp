@@ -1,5 +1,4 @@
 "use client"
-import { PUBLIC_MEDIA_CACHE_SECONDS } from "@/lib/public-media"
 import CoverImage from "@/components/ui/CoverImage"
 
 import AdminSidebar from "@/components/admin/AdminSidebar"
@@ -7,7 +6,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { supabase } from "@/lib/supabase/client"
+import { dashboardData, getSession, signOut } from "@/lib/admin-client"
 import { prepareAudioUpload, validateStemsArchive } from "@/lib/upload-path"
 
 const genres = ["Afrobeat", "Afro Fusion", "Afro-Soul", "Afropop", "Amapiano", "Trap", "Drill", "R&B", "Hip-Hop", "Dancehall", "Reggae", "Highlife", "Fuji", "Gospel", "Alternative", "Pop", "Soul", "Lo-Fi", "House", "EDM", "Jersey Club", "UK Afroswing", "Afro House", "Piano Fusion", "Neo Soul"]
@@ -83,47 +82,42 @@ export default function AdminBeatsPage() {
   useEffect(() => { checkAuth(); fetchBeats() }, [])
 
   async function checkAuth() {
-    const { data } = await supabase.auth.getSession()
+    const { data } = await getSession()
     if (!data.session) router.push("/admin/login")
   }
 
   async function fetchBeats() {
     setLoadingBeats(true)
-    const { data } = await supabase.from("beats").select("*").order("created_at", { ascending: false })
+    const { data } = await dashboardData("beats")
     setBeats(data || [])
     setLoadingBeats(false)
   }
 
-  async function getAuthToken() {
-    const { data } = await supabase.auth.getSession()
-    return data.session?.access_token
-  }
-
   async function togglePublish(beat: Beat) {
-    const token = await getAuthToken()
+
     await fetch("/api/admin/beats", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: beat.id, is_published: !beat.is_published }),
     })
     fetchBeats()
   }
 
   async function toggleFeatured(beat: Beat) {
-    const token = await getAuthToken()
+
     await fetch("/api/admin/beats", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: beat.id, is_featured: !beat.is_featured }),
     })
     fetchBeats()
   }
 
   async function deleteBeat(id: string) {
-    const token = await getAuthToken()
+
     await fetch(`/api/admin/beats?id=${id}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
     })
     setDeleteId(null)
     fetchBeats()
@@ -169,20 +163,24 @@ export default function AdminBeatsPage() {
     setEditFiles((prev) => ({ ...prev, [key]: e.target.files?.[0] || null }))
   }
 
-  async function uploadFile(file: File, bucket: string, path: string) {
-    const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false, cacheControl: String(PUBLIC_MEDIA_CACHE_SECONDS) })
-    if (error) throw error
-    const { data } = supabase.storage.from(bucket).getPublicUrl(path)
-    return data.publicUrl
+  async function uploadFile(file: File, bucket: string) {
+    const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "audio/mpeg": "mp3" }
+    const ext = extensions[file.type]
+    if (!ext || (bucket === "previews") !== (ext === "mp3")) throw new Error("Choose a PNG, JPG or WebP cover or an MP3 preview")
+    return uploadSigned(file, "store/v1/" + bucket + "/" + crypto.randomUUID() + "." + ext, file.type)
   }
 
   async function uploadToR2(file: File, folder: "wavs" | "stems", slug: string) {
     const { path, contentType } = prepareAudioUpload(folder, slug, file.name)
     if (folder === "stems") await validateStemsArchive(file)
-    const token = await getAuthToken()
+    return uploadSigned(file, path, contentType)
+  }
+
+  async function uploadSigned(file: File, path: string, contentType: string) {
+
     const presignRes = await fetch("/api/admin/upload-stems", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path, contentType: contentType }),
     })
     const presignData = await presignRes.json()
@@ -201,19 +199,17 @@ export default function AdminBeatsPage() {
     setLoading(true); setError(""); setSuccess(false); setUploadStatus("")
     try {
       const slug = form.title.toLowerCase().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "")
-      const timestamp = Date.now()
       let cover_url = null, preview_url = null, wav_url = null, stems_url = null
 
-      if (files.cover) { setUploadStatus("Uploading cover art..."); cover_url = await uploadFile(files.cover, "covers", `${slug}-${timestamp}`) }
-      if (files.preview) { setUploadStatus("Uploading preview..."); preview_url = await uploadFile(files.preview, "previews", `${slug}-${timestamp}`) }
+      if (files.cover) { setUploadStatus("Uploading cover art..."); cover_url = await uploadFile(files.cover, "covers") }
+      if (files.preview) { setUploadStatus("Uploading preview..."); preview_url = await uploadFile(files.preview, "previews") }
       if (files.wav) { setUploadStatus("Uploading WAV to R2..."); wav_url = await uploadToR2(files.wav, "wavs", slug) }
       if (files.stems) { setUploadStatus("Uploading stems to R2..."); stems_url = await uploadToR2(files.stems, "stems", slug) }
       setUploadStatus("Saving beat details...")
 
-      const token = await getAuthToken()
       const res = await fetch("/api/admin/beats", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: form.title, slug, genre: form.genre, mood: form.mood,
           bpm: parseInt(form.bpm), key: form.key, description: form.description,
@@ -244,7 +240,6 @@ export default function AdminBeatsPage() {
     setEditLoading(true); setEditError(""); setEditSuccess(false); setEditUploadStatus("")
     try {
       const slug = editForm.title.toLowerCase().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "")
-      const timestamp = Date.now()
 
       // Only upload files that have been changed
       let cover_url = editBeat.cover_url
@@ -252,16 +247,15 @@ export default function AdminBeatsPage() {
       let wav_url = editBeat.wav_url
       let stems_url = editBeat.stems_url
 
-      if (editFiles.cover) { setEditUploadStatus("Uploading cover art..."); cover_url = await uploadFile(editFiles.cover, "covers", `${slug}-${timestamp}`) }
-      if (editFiles.preview) { setEditUploadStatus("Uploading preview..."); preview_url = await uploadFile(editFiles.preview, "previews", `${slug}-${timestamp}`) }
+      if (editFiles.cover) { setEditUploadStatus("Uploading cover art..."); cover_url = await uploadFile(editFiles.cover, "covers") }
+      if (editFiles.preview) { setEditUploadStatus("Uploading preview..."); preview_url = await uploadFile(editFiles.preview, "previews") }
       if (editFiles.wav) { setEditUploadStatus("Uploading WAV to R2..."); wav_url = await uploadToR2(editFiles.wav, "wavs", slug) }
       if (editFiles.stems) { setEditUploadStatus("Uploading stems to R2..."); stems_url = await uploadToR2(editFiles.stems, "stems", slug) }
       setEditUploadStatus("Saving changes...")
 
-      const token = await getAuthToken()
       const res = await fetch("/api/admin/beats", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: editBeat.id, title: editForm.title, slug,
           genre: editForm.genre, mood: editForm.mood,
@@ -286,7 +280,7 @@ export default function AdminBeatsPage() {
   }
 
   async function handleLogout() {
-    await supabase.auth.signOut()
+    await signOut()
     router.push("/admin/login")
   }
 
