@@ -1,0 +1,41 @@
+import app from "./.open-next/worker.js"
+export * from "./.open-next/worker.js"
+
+const tasks = new Map([
+  ["0 0 * * *", "/api/cron/abandoned-cart"],
+  ["0 1 * * *", "/api/cron/receipts"],
+])
+
+export default {
+  ...app,
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url)
+    if (url.hostname.endsWith(".workers.dev")) {
+      if (!env.PREVIEW_KEY || request.headers.get("X-Store-Preview") !== env.PREVIEW_KEY) {
+        return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } })
+      }
+      const clean = new Request(request)
+      clean.headers.delete("X-Store-Preview")
+      request = clean
+    }
+    if (url.hostname === "seniormankp.com" || (url.hostname === "www.seniormankp.com" && url.protocol !== "https:")) {
+      url.hostname = "www.seniormankp.com"
+      url.protocol = "https:"
+      return Response.redirect(url.href, 308)
+    }
+    return app.fetch(request, env, ctx)
+  },
+  async scheduled(event, env, ctx) {
+    const path = tasks.get(event.cron)
+    // Independently opt in. Receipt retries must never turn on cart follow-ups.
+    const enabled = path === "/api/cron/receipts" ? env.ENABLE_RECEIPT_RETRIES : env.ENABLE_CART_REMINDERS
+    if (enabled !== "true") return
+    if (!path || !env.CRON_SECRET) throw new Error("Missing scheduled task configuration")
+    const request = new Request("https://www.seniormankp.com" + path, {
+      headers: { Authorization: "Bearer " + env.CRON_SECRET },
+      redirect: "manual",
+    })
+    const result = await app.fetch(request, env, ctx)
+    if (!result.ok) throw new Error("Scheduled task failed: " + result.status)
+  }
+}

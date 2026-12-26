@@ -48,6 +48,10 @@ next-env.d.ts
 /audit-lint.json
 /audit-lint-full.json
 /audit-current.json
+/.open-next/
+/.wrangler/
+.dev.vars*
+wrangler-debug*.log
 /audit-production-current.json
 /security-preflight.json
 /.media-cache-backup/

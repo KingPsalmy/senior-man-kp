@@ -3,16 +3,6 @@ import { createServerClient } from "@supabase/ssr"
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
-  const hostname = req.headers.get("host") || ""
-
-  // Redirect the auto-generated Vercel domain to the real domain
-  if (process.env.VERCEL_ENV === "production" && hostname.endsWith(".vercel.app")) {
-    const url = req.nextUrl.clone()
-    url.hostname = "www.seniormankp.com"
-    url.protocol = "https"
-    url.port = ""
-    return NextResponse.redirect(url, 308)
-  }
 
   if (pathname === "/admin/login" || pathname === "/admin/auth/callback") {
     return NextResponse.next()

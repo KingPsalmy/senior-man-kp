@@ -67,7 +67,7 @@ export default function PrivacyPage() {
             },
             {
               title: "Payment Processing",
-              body: "Paystack processes payments and returns transaction information needed to verify your order We use hosting, database, file storage and email providers, including Vercel, Supabase, Cloudflare and Resend, to operate the store Google Fonts supplies fonts These providers may process relevant information outside your country Their own privacy policies apply to their services",
+              body: "Paystack processes payments and returns transaction information needed to verify your order We use hosting, database, file storage and email providers, including Supabase, Cloudflare and Resend, to operate the store Google Fonts supplies fonts These providers may process relevant information outside your country Their own privacy policies apply to their services",
             },
             {
               title: "Data Retention",
