@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   Headphones,
   Search,
-  SlidersHorizontal,
   Pause,
   Play,
 } from "lucide-react"
@@ -103,21 +102,16 @@ export default function HomePage() {
         </div>
         {!motionPaused && !reducedMotion && <HeroParticles />}
         <div className="hero-editorial">
-<h1>
+          <h1>
             <span className="hero-headline-line">YOUR NEXT BIGGEST RECORD</span>
             <em>STARTS HERE</em>
           </h1>
-          <p className="hero-description">
-            Beats with soul and space for your voice
-            <br />
-            Find the sound that brings your next idea to life
-          </p>
           <div className="hero-buttons">
             <Link href="/beatstore/beats" className="button primary">
-              Explore the beats <ArrowUpRight size={20} />
+              Discover beats <ArrowUpRight size={20} />
             </Link>
             <Link href="/beatstore/licensing" className="text-link">
-              Find your license <ArrowRight size={16} />
+              Licensing <ArrowRight size={16} />
             </Link>
           </div>
         </div>
@@ -164,7 +158,7 @@ export default function HomePage() {
             <Search size={21} />
             <input
               aria-label="Search beats"
-              placeholder="A title, a mood, a sound…"
+              placeholder="Search by title, mood or genre"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -197,8 +191,7 @@ export default function HomePage() {
           <BeatSkeletons />
         ) : error ? (
           <div className="empty-panel">
-            <h3>The catalog needs a moment</h3>
-            <p>We couldn’t load the beats Give it another try</p>
+            <h3>Couldn’t load the beats</h3>
             <button
               className="button"
               onClick={() => {
@@ -218,8 +211,7 @@ export default function HomePage() {
         ) : (
           <div className="empty-panel">
             <Headphones size={32} />
-            <h3>New sounds are on the way</h3>
-            <p>Check back soon for the next drop</p>
+            <h3>No beats available yet</h3>
           </div>
         )}
       </section>
@@ -228,23 +220,18 @@ export default function HomePage() {
           2<span>+1</span>
         </div>
         <div>
-          <p className="eyebrow">More room to create</p>
-          <h2>Build your next project</h2>
-          <p>
-            Buy 2 beats and get 1 free in the same license tier Add all three to
-            your cart and the lowest-priced one is on us
-          </p>
+          <h2>Buy 2 beats, get 1 free</h2>
+          <p>Choose three beats with the same license and the lowest-priced beat is free</p>
         </div>
         <Link href="/beatstore/beats" className="button primary">
-          Build your bundle <ArrowRight size={18} />
+          Choose beats <ArrowRight size={18} />
         </Link>
       </section>
       {history.length > 0 && (
         <section className="section container">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Pick up where you left off</p>
-              <h2>Still on your mind</h2>
+              <h2>Recently played</h2>
             </div>
           </div>
           <div className="catalog-grid">
@@ -254,55 +241,6 @@ export default function HomePage() {
           </div>
         </section>
       )}
-      <section className="section process-section container">
-        <div className="section-heading">
-          <div>
-            <h2>
-              From first listen
-              <br />
-              to your next release
-            </h2>
-          </div>
-        </div>
-        <div className="process-grid">
-          {[
-            {
-              icon: Headphones,
-              title: "Find the feeling",
-              text: "Listen, explore and save the beats that speak to you",
-              link: "/beatstore/beats",
-              cta: "Explore the catalog",
-            },
-            {
-              icon: SlidersHorizontal,
-              title: "Make it your own",
-              text: "Pick a license that matches the way you want to release",
-              link: "/beatstore/licensing",
-              cta: "Compare licenses",
-            },
-            {
-              icon: ArrowDown,
-              title: "Download & create",
-              text: "Pay securely and open your private download link from your email",
-              link: "/beatstore/my-downloads",
-              cta: "Access your downloads",
-            },
-          ].map((item, i) => (
-            <article key={item.title}>
-              <div className="process-top">
-                <item.icon size={26} />
-                <span>0{i + 1}</span>
-              </div>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-              <Link href={item.link}>
-                {item.cta}
-                <ArrowUpRight size={16} />
-              </Link>
-            </article>
-          ))}
-        </div>
-      </section>
     </main>
   )
 }

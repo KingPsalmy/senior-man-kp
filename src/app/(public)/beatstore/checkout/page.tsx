@@ -280,9 +280,8 @@ export default function CheckoutPage() {
       <Navbar />
 
       <PageIntro
-        eyebrow="The final step"
-        title="Make your next record"
-        description="Your email is where your receipt and download link will arrive No account needed"
+        title="Checkout"
+        description="We’ll send your receipt and download link to this email"
       />
 
       <div className="checkout-content" style={{ padding: "40px 48px 0" }}>

@@ -120,15 +120,11 @@ function Catalog({ initial, initialBeats }: { initial: Record<string, string>; i
     <main className="kp-page">
       <Navbar />
       <PageIntro
-        eyebrow="The catalog"
-        title="Find your next sound"
-        description="Preview original beats and find the sound for your next release"
+        title="Discover beats"
       >
         <Link href="/beatstore/licensing" className="intro-note">
-          <span>YOUR SOUND · YOUR LICENSE</span>
-          <strong>Not sure which license?</strong>
           <small>
-            Find your fit <ArrowUpRight size={14} />
+            Compare licenses <ArrowUpRight size={14} />
           </small>
         </Link>
       </PageIntro>
@@ -143,7 +139,7 @@ function Catalog({ initial, initialBeats }: { initial: Record<string, string>; i
             aria-controls="catalog-filters"
           >
             <SlidersHorizontal size={18} />
-            <strong>Refine your sound</strong>
+            <strong>Filters</strong>
             <span>{filters.length || "+"}</span>
           </button>
           <div id="catalog-filters" className="filter-body">
@@ -306,8 +302,8 @@ function Catalog({ initial, initialBeats }: { initial: Record<string, string>; i
           ) : (
             <div className="empty-panel">
               <Search size={32} />
-              <h2>A different search might hit</h2>
-              <p>Try another mood or clear your filters to hear more sounds</p>
+              <h2>No matching beats</h2>
+              <p>Try another search or clear your filters</p>
               <button className="button primary" onClick={reset}>
                 Explore all beats
               </button>
@@ -335,8 +331,7 @@ export default function CatalogClient({ initialBeats }: { initialBeats: CatalogB
         <main className="kp-page">
           <Navbar />
           <PageIntro
-            eyebrow="The catalog"
-            title="Find your next sound"
+            title="Discover beats"
             description="Loading the catalog…"
           />
           <div className="container">

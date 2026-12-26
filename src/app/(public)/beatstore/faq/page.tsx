@@ -64,9 +64,7 @@ export default function FAQPage() {
     <main>
       <Navbar />
       <PageIntro
-        eyebrow="A little clarity"
-        title="Before you hit record"
-        description="Straight answers about licenses, payments, and your files"
+        title="Frequently asked questions"
       />
       <div className="container section faq-layout">
         <aside>

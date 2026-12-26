@@ -7,7 +7,7 @@ export default function PageIntro({
 }: {
   eyebrow?: string
   title: string
-  description: string
+  description?: string
   children?: ReactNode
 }) {
   return (
@@ -21,7 +21,7 @@ export default function PageIntro({
             </p>
           )}
           <h1>{title}</h1>
-          <p className="intro-description">{description}</p>
+          {description && <p className="intro-description">{description}</p>}
         </div>
         {children && <div className="intro-aside">{children}</div>}
       </div>

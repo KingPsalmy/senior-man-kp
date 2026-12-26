@@ -58,9 +58,7 @@ export default function CartPage() {
     <main>
       <Navbar />
       <PageIntro
-        eyebrow="Your selection"
-        title="Good music starts here"
-        description="Choose your licenses, check your selection, and make it yours"
+        title="Your cart"
       />
       <div className="container section">
         {error && (
@@ -75,8 +73,7 @@ export default function CartPage() {
         ) : !items.length ? (
           <div className="empty-panel">
             <ShoppingBag size={38} />
-            <h2>A little quiet in here</h2>
-            <p>Find a beat that sounds like your next release</p>
+            <h2>Your cart is empty</h2>
             <Link className="button primary" href="/beatstore/beats">
               Explore beats
               <ArrowUpRight size={18} />
@@ -162,7 +159,6 @@ export default function CartPage() {
               </p>
             </section>
             <aside className="surface-panel order-summary">
-              <span className="eyebrow">Almost yours</span>
               <h2>Order summary</h2>
               <dl>
                 <div>

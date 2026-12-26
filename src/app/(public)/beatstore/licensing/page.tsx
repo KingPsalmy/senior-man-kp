@@ -275,8 +275,7 @@ export default function LicensingPage() {
     <main>
       <Navbar />
       <PageIntro
-        title="Your sound Your license"
-        description="From a first release to an exclusive record Compare your options and read the full terms before you buy"
+        title="Compare licenses"
       />
       <section className="container section licensing-content">
         <div className="plans-grid">
@@ -297,16 +296,6 @@ export default function LicensingPage() {
               <p className="plan-price">
                 {plan.price}
                 <small>standard price / beat</small>
-              </p>
-              <p className="plan-caption">
-                {
-                  [
-                    "Start your next release",
-                    "Make room for your sound",
-                    "Take your music further",
-                    "Make this one yours",
-                  ][i]
-                }
               </p>
               <ul>
                 {plan.features.map((feature) => (
@@ -336,20 +325,17 @@ export default function LicensingPage() {
           ))}
         </div>
         <p className="muted pricing-note">
-          Prices may vary by beat Your selected beat’s price is shown before
-          checkout The full license agreement defines your usage rights
+          Prices vary by beat — check the license agreement before checkout
         </p>
         <div className="bundle-banner">
           <div>
-            <span className="eyebrow">A little more room to create</span>
-            <h2>Buy 2 beats Get 1 free</h2>
+            <h2>Buy 2 beats, get 1 free</h2>
             <p>
-              Add 3 beats in the same license tier The lowest-priced beat is
-              free, automatically
+              Choose three beats with the same license and the lowest-priced beat is free
             </p>
           </div>
           <Link className="button primary" href="/beatstore/beats">
-            Build your bundle
+            Choose beats
             <ArrowUpRight size={18} />
           </Link>
         </div>

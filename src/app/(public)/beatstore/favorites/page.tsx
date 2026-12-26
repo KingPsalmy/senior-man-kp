@@ -36,9 +36,8 @@ export default function FavoritesPage() {
     <main>
       <Navbar />
       <PageIntro
-        eyebrow="Keep the inspiration close"
-        title="Your shortlist"
-        description="The beats you keep coming back to Saved on this browser, ready for your next session"
+        title="Saved beats"
+        description="Saved on this browser"
       />
       <section className="container section">
         {error ? (
@@ -56,7 +55,7 @@ export default function FavoritesPage() {
         ) : (
           <div className="empty-panel">
             <Heart size={38} />
-            <h2>Hear something you love?</h2>
+            <h2>No saved beats yet</h2>
             <p>Tap the heart on a beat to save it here</p>
             <Link className="button primary" href="/beatstore/beats">
               Find your sound

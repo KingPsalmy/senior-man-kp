@@ -235,9 +235,8 @@ export default function MyDownloadsPage() {
     <main>
       <Navbar />
       <PageIntro
-        eyebrow="Your personal collection"
-        title="Back to the music"
-        description="Open the link in your receipt email to return to your beats No account or password needed"
+        title="My downloads"
+        description="Use the link in your receipt email or find your order below"
       />
       <div className="container section download-layout">
         <aside className="surface-panel lookup-panel">
@@ -291,7 +290,6 @@ export default function MyDownloadsPage() {
         <section aria-live="polite" aria-busy={loading}>
           <div className="section-heading">
             <div>
-              <span className="eyebrow">Ready when you are</span>
               <h2>Your downloads</h2>
             </div>
             {submitted && (

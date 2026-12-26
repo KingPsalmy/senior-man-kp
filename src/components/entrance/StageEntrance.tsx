@@ -19,19 +19,17 @@ function StageScene({ opening = false, onEnter, onPhotoAnimationEnd }: {
   onEnter?: MouseEventHandler<HTMLAnchorElement>
   onPhotoAnimationEnd?: AnimationEventHandler<HTMLDivElement>
 }) {
-  const invitation = <><span>Click here to continue</span><ArrowRight size={18} aria-hidden="true" /></>
+  const invitation = <><span>Enter Beat Store</span><ArrowRight size={18} aria-hidden="true" /></>
   return (
-    <main className={"stage-entrance" + (opening ? " stage-opening" : "")}
-      style={{ "--stage-drapes": `url("${mediaAssets["stage-drapes"]}")` } as React.CSSProperties}>
+    <main className={"stage-entrance" + (opening ? " stage-opening" : "")}>
       <div className="stage-reveal" aria-hidden="true" onAnimationEnd={onPhotoAnimationEnd}
         style={{ "--stage-photo": `url("${mediaAssets["hero-pic-left-2"]}")` } as React.CSSProperties} />
-      <div className="stage-curtain stage-curtain-left" aria-hidden="true" />
-      <div className="stage-curtain stage-curtain-right" aria-hidden="true" />
+      <div className="stage-record" aria-hidden="true" />
       <div className="stage-light" aria-hidden="true" />
       <div className="stage-invitation">
-        <h1 className="stage-title">Senior Man KP</h1>
+        <h1 className="stage-title">Senior Man <em>KP</em></h1>
         {opening ? <span className="stage-enter">{invitation}</span> : (
-          <Link href="/beatstore" className="stage-enter" aria-label="Click here to continue to the Beat Store" onClick={onEnter}>
+          <Link href="/beatstore" className="stage-enter" aria-label="Enter Beat Store" onClick={onEnter}>
             {invitation}
           </Link>
         )}
@@ -50,7 +48,7 @@ export default function StageEntrance() {
     event.preventDefault()
     if (useEntranceTransition.getState().opening) return
     useEntranceTransition.getState().start()
-    // Render the destination behind the persistent scene while the curtains open.
+    // Render the destination behind the persistent scene during the transition.
     router.push("/beatstore")
   }} />
 }
@@ -58,10 +56,10 @@ export default function StageEntrance() {
 function OpeningScene() {
   const path = usePathname()
   const finish = useEntranceTransition((state) => state.finish)
-  const [curtainsOpen, setCurtainsOpen] = useState(false)
+  const [revealed, setRevealed] = useState(false)
 
   useEffect(() => {
-    const curtains = window.setTimeout(() => setCurtainsOpen(true), 900)
+    const reveal = window.setTimeout(() => setRevealed(true), 520)
     // Never leave an inaccessible overlay if navigation or animation fails.
     const fallback = window.setTimeout(finish, 10000)
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -69,14 +67,14 @@ function OpeningScene() {
     update()
     preference.addEventListener("change", update)
     return () => {
-      window.clearTimeout(curtains)
+      window.clearTimeout(reveal)
       window.clearTimeout(fallback)
       preference.removeEventListener("change", update)
     }
   }, [finish])
 
   return (
-    <div className={"stage-transition" + (curtainsOpen && path === "/beatstore" ? " stage-store-ready" : "")}
+    <div className={"stage-transition" + (revealed && path === "/beatstore" ? " stage-store-ready" : "")}
       role="status" aria-label="Opening the Beat Store">
       <div aria-hidden="true">
         <StageScene opening onPhotoAnimationEnd={(event) => {

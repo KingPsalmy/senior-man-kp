@@ -101,7 +101,7 @@ export function LicenseDialog({
       setFreeBeatReady(bundleReadyTiers(cart).includes(license))
       setState("added")
     } catch {
-      setError("We couldn’t add this beat Please try again")
+      setError("Couldn’t add this beat — please try again")
       setState("idle")
     }
   }
@@ -116,7 +116,7 @@ export function LicenseDialog({
       aria-labelledby="license-dialog-title"
     >
       <div className="dialog-top">
-        <span className="eyebrow">Make it yours</span>
+        <span className="eyebrow">Choose a license</span>
         <button
           className="icon-button"
           onClick={onClose}
@@ -126,7 +126,6 @@ export function LicenseDialog({
         </button>
       </div>
       <h2 id="license-dialog-title">{beat.title}</h2>
-      <p className="muted">Choose the license that fits your next release</p>
       <div className="license-options">
         {tiers.map((tier) => (
           <label
