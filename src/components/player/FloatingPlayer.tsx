@@ -264,7 +264,7 @@ export default function FloatingPlayer() {
           <div className="fp-info">
             <div className="fp-cover">
               {beat.cover_url ? (
-                <CoverImage sizes="56px" src={beat.cover_url} alt={beat.title} />
+                <CoverImage width={160} sizes="56px" src={beat.cover_url} alt={beat.title} />
               ) : (
                 <span>♪</span>
               )}

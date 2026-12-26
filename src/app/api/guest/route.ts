@@ -8,6 +8,11 @@ import { rateLimit } from "@/lib/rate-limit"
 export async function GET(req: Request) {
   try {
     const session = guestSession(req)
+    // A newly allocated ID cannot have saved items. Legacy IDs still load from Neon.
+    if (session.isNew && session.cookie) return Response.json(
+      { cart: [], favorites: [] },
+      { headers: { "Set-Cookie": session.cookie, "Cache-Control": "private, no-store" } },
+    )
     const db = serviceClient()
     const [cart, favorites] = await Promise.all([
       db

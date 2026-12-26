@@ -1,3 +1,4 @@
+import { readCoverWidth, optimizedCover } from "./src/lib/edge-covers.ts"
 import app from "./.open-next/worker.js"
 export * from "./.open-next/worker.js"
 
@@ -22,6 +23,11 @@ const storeWorker = {
       url.hostname = "www.seniormankp.com"
       url.protocol = "https:"
       return Response.redirect(url.href, 308)
+    }
+    const width = readCoverWidth(request, url)
+    if (width && env.IMAGES) {
+      return optimizedCover(url, width, env.IMAGES, caches.default, ctx,
+        source => app.fetch(source, env, ctx))
     }
     return app.fetch(request, env, ctx)
   },

@@ -89,7 +89,7 @@
     el("retry").hidden = true
     el("toggle").hidden = el("test").hidden = el("digest").hidden = true
     let note = "Sales, messages, favorites and delivery issues"
-    if (!data.ready) note = "Finish the Supabase Studio setup to enable notifications"
+    if (!data.ready) note = "Studio alerts are temporarily unavailable · Refresh to try again"
     else if (!data.key) note = "Add the Studio push keys in Cloudflare to enable notifications"
     else if (appleMobile && !installed()) note = installHelp
     else if (!supported || !registration) note = "Push is unavailable here · Activity refreshes every minute while open"
@@ -186,7 +186,7 @@
         if (action === "logout") { showLogin(); location.replace("/admin/studio.html"); return }
       } else if (action === "test") {
         await call("test", { endpoint: subscription.endpoint })
-        el("feedback").textContent = "Test sent · Check your notification tray"
+        el("feedback").textContent = "Test accepted by the push service · Check your notification tray"
       } else {
         const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission()
         if (permission !== "granted") throw new Error("Allow notifications in your browser to receive alerts")

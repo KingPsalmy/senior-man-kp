@@ -8,9 +8,10 @@ await mkdir("public/media", { recursive: true })
 const assets = {}
 for (const name of ["hero-pic", "hero-pic-left", "hero-pic-left-2", "hero-pic-left-3", "logo-white", "contact-kp", "stage-drapes"]) {
   const source = await readFile(`public/${name}.${name === "stage-drapes" ? "jpg" : "png"}`)
-  // Preserve native dimensions. Photos use gentler compression; the logo is
-  // encoded losslessly so its fine edges are not softened by lossy compression.
-  const output = await sharp(source).webp(name === "logo-white"
+  // Keep photos at native size. The lightweight header mark still covers high-DPI screens.
+  const image = sharp(source)
+  if (name === "logo-white") image.resize({ width: 320, withoutEnlargement: true })
+  const output = await image.webp(name === "logo-white"
     ? { lossless: true, effort: 6 }
     : { quality: 95, smartSubsample: true, effort: 6 }).toBuffer()
   const hash = createHash("sha256").update(output).digest("hex").slice(0, 12)

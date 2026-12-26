@@ -14,7 +14,7 @@ self.addEventListener("push", event => {
   try { message = event.data.json() } catch {}
   event.waitUntil(self.registration.showNotification(message.title || "KP Beat Store", {
     body: message.body || "Open Senior Man KP – Beat Store for details",
-    icon: "/admin/kp-192.png", tag: message.id || "studio", data: { order: message.order, messageId: message.messageId }
+    icon: "/admin/kp-face-v2-192.png", tag: message.id || "studio", data: { order: message.order, messageId: message.messageId }
   }))
 })
 self.addEventListener("notificationclick", event => {

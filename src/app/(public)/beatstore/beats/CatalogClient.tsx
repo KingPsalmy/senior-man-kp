@@ -19,6 +19,7 @@ import {
 } from "@/components/store/BeatCollection"
 import { beatTime } from "@/lib/catalog"
 import { fetchCatalog } from "@/lib/catalog-client"
+import { usePlayerStore } from "@/store/playerStore"
 import { useFavoritesStore } from "@/store/favoritesStore"
 import { LICENSES } from "@/lib/discount"
 import type { LicenseType } from "@/lib/cart"
@@ -42,11 +43,17 @@ function Catalog({ initial, initialBeats }: { initial: Record<string, string>; i
       .getState()
       .load()
       .catch(() => {})
-    if (initialBeats !== null && retry === 0) return
+    const player = usePlayerStore.getState()
+    player.hydrateHistory()
+    if (initialBeats !== null && retry === 0) {
+      player.startRadio(initialBeats)
+      return
+    }
     fetchCatalog()
       .then(({ data, error }) => {
         if (active) {
-          setBeats((data ?? []) as CatalogBeat[])
+          if (data) player.startRadio(data)
+          setBeats(data ?? [])
           setError(!!error)
           setLoading(false)
         }

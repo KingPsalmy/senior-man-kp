@@ -46,9 +46,11 @@ export function guestSession(req: Request) {
   // Verify legacy guest cookies locally once, then re-sign with the independent
   // store key. No database request or old account is needed for verification.
   const previous = process.env.GUEST_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY
-  const id = existing || verifyWithKey(value, previous) || randomUUID()
+  const known = existing || verifyWithKey(value, previous)
+  const id = known || randomUUID()
   return {
     id,
+    isNew: !known,
     cookie: existing
       ? null
       : `${GUEST_COOKIE}=${signGuest(id)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MAX_AGE}${process.env.NODE_ENV === "production" ? "; Secure" : ""}`,

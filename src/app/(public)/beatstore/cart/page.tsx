@@ -95,7 +95,7 @@ export default function CartPage() {
                     className="cart-art"
                   >
                     {item.beats?.cover_url ? (
-                      <CoverImage sizes="80px" src={item.beats.cover_url} alt="" loading={index < 2 ? "eager" : "lazy"} />
+                      <CoverImage width={160} sizes="80px" src={item.beats.cover_url} alt="" loading={index < 2 ? "eager" : "lazy"} />
                     ) : (
                       <Music2 />
                     )}

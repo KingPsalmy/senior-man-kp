@@ -6,7 +6,7 @@ export async function proxy(req: NextRequest) {
   // Only the empty sign-in shell and its static assets are public.
   if (["/admin/login", "/admin/auth/callback", "/admin/studio.html", "/admin/studio.js",
     "/admin/inbox.js", "/admin/studio.css", "/admin/sw.js", "/admin/studio.webmanifest",
-    "/admin/kp-192.png", "/admin/kp-512.png"].includes(pathname)) {
+    "/admin/kp-192.png", "/admin/kp-512.png", "/admin/kp-face-v2-192.png", "/admin/kp-face-v2-512.png"].includes(pathname)) {
     return NextResponse.next()
   }
 
@@ -22,7 +22,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-  ],
+  matcher: ["/admin/:path*"],
 }

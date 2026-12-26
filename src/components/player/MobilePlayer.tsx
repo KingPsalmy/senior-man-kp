@@ -90,7 +90,7 @@ export default function MobilePlayer({ beat, onToggle, onSeek, onExpandedChange 
       <div className="mp-bar">
         <div className="mp-info">
           <div className="mp-cover">
-            {beat.cover_url ? <CoverImage src={beat.cover_url} sizes="40px" alt="" /> : <span>♪</span>}
+            {beat.cover_url ? <CoverImage width={160} src={beat.cover_url} sizes="40px" alt="" /> : <span>♪</span>}
           </div>
           <div className="mp-text">
             <div className="mp-title" title={beat.title}>{beat.title}</div>

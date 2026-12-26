@@ -54,10 +54,12 @@ export default function HomePage() {
       .load()
       .catch(() => {})
     usePlayerStore.getState().hydrateHistory()
-    fetchCatalog({ limit: "12" })
+    // Share one fresh catalog between the full shuffle queue and the homepage.
+    fetchCatalog()
       .then(({ data, error }) => {
         if (active) {
-          setBeats((data ?? []) as CatalogBeat[])
+          if (data) usePlayerStore.getState().startRadio(data)
+          setBeats((data ?? []).slice(0, 12))
           setError(!!error)
           setLoading(false)
         }

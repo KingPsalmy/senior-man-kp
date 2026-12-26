@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import kpHead from "../../../../../public/kp-head.webp"
 import { ArrowUp, Minus } from "lucide-react"
 import { findTopic, guideAnswer } from "@/lib/store-help"
 import "./help.css"
@@ -11,7 +12,7 @@ type Turn = { role: "assistant" | "user"; content: string; guide?: boolean }
 const prompts = ["Which license includes stems?", "How do I get a free beat?", "Where’s my download?"]
 
 function Head() {
-  return <Image className="kp-head" src="/kp-head.webp" alt="" width={96} height={96} unoptimized />
+  return <Image className="kp-head" src={kpHead} alt="" width={96} height={96} unoptimized />
 }
 
 export function KPLauncher() {

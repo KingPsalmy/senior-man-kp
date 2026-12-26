@@ -251,7 +251,7 @@ export function BeatCard({
     >
       <div className="catalog-art">
         <Link
-          href={`/beatstore/${encodeURIComponent(beat.slug)}`}
+          prefetch={false} href={`/beatstore/${encodeURIComponent(beat.slug)}`}
           aria-label={`View ${beat.title}`}
           tabIndex={-1}
         >
@@ -285,7 +285,7 @@ export function BeatCard({
       <div className="catalog-info">
         <div className="catalog-title-line">
           <h3>
-            <Link href={`/beatstore/${encodeURIComponent(beat.slug)}`}>
+            <Link prefetch={false} href={`/beatstore/${encodeURIComponent(beat.slug)}`}>
               {beat.title}
             </Link>
           </h3>

@@ -358,7 +358,7 @@ export default function CheckoutPage() {
                         }}
                       >
                         {beat?.cover_url && (
-                          <CoverImage sizes="64px"
+                          <CoverImage width={160} sizes="64px"
                             src={beat.cover_url}
                             alt={beat.title}
                             style={{

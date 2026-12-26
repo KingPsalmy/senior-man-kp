@@ -111,7 +111,16 @@ export async function POST(req: Request) {
       if (!data) throw new RequestError("Turn on alerts on this device first")
       try {
         await sendStudioPush({ endpoint: data.endpoint, p256dh: data.p256dh, auth_key: data.auth_key }, { id: "test", title: "Studio Manager", body: "Test received · Notifications are ready" })
-      } catch { throw new RequestError("Push service unavailable. Turn alerts off and on, then retry", 502) }
+      } catch (error) {
+        const status = (error as { statusCode?: number }).statusCode
+        if (status === 404 || status === 410)
+          throw new RequestError("This subscription expired. Turn alerts off, then enable them again", 410)
+        if (status === 401 || status === 403)
+          throw new RequestError("The push service rejected Studio’s sender credentials. Check the Studio push keys", 502)
+        if (status === 429)
+          throw new RequestError("The push service is busy. Wait a few minutes before testing again", 429)
+        throw new RequestError("Studio couldn't send the test. Leave alerts on and try again later", 502)
+      }
       return ok()
     }
     throw new RequestError("Unknown studio action")

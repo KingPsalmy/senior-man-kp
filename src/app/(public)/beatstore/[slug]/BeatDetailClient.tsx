@@ -59,7 +59,7 @@ export default function BeatDetailClient({ beat, related }: { beat: CatalogBeat;
             <section className="beat-detail-layout">
               <div className="detail-art">
                 {beat.cover_url ? (
-                  <CoverImage sizes="(max-width: 800px) 100vw, 560px" loading="eager"
+                  <CoverImage width={1200} sizes="(max-width: 800px) 100vw, 560px" loading="eager"
                     src={beat.cover_url}
                     alt={beat.title + " cover artwork"}
                   />
