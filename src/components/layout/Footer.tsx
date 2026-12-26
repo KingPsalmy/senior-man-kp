@@ -21,15 +21,15 @@ export default function Footer() {
           </div>
           <div>
             <h3>Explore</h3>
-            <Link href="/beatstore/beats">Beat catalog</Link>
-            <Link href="/beatstore/licensing">License options</Link>
-            <Link href="/beatstore/favorites">Saved beats</Link>
+            <Link prefetch={false} href="/beatstore/beats">Beat catalog</Link>
+            <Link prefetch={false} href="/beatstore/licensing">License options</Link>
+            <Link prefetch={false} href="/beatstore/favorites">Saved beats</Link>
           </div>
           <div>
             <h3>Support</h3>
-            <Link href="/beatstore/my-downloads">My downloads</Link>
-            <Link href="/beatstore/faq">KP Bot & FAQs</Link>
-            <Link href="/beatstore/contact">
+            <Link prefetch={false} href="/beatstore/my-downloads">My downloads</Link>
+            <Link prefetch={false} href="/beatstore/faq">KP Bot & FAQs</Link>
+            <Link prefetch={false} href="/beatstore/contact">
               Contact <ArrowUpRight size={13} />
             </Link>
           </div>
@@ -58,8 +58,8 @@ export default function Footer() {
           © {new Date().getFullYear()} Senior Man KP
           </span>
           <div>
-            <Link href="/beatstore/terms">Terms of use</Link>
-            <Link href="/beatstore/privacy">Privacy</Link>
+            <Link prefetch={false} href="/beatstore/terms">Terms of use</Link>
+            <Link prefetch={false} href="/beatstore/privacy">Privacy</Link>
           </div>
         </div>
       </div>

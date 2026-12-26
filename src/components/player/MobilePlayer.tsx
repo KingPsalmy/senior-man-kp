@@ -55,7 +55,7 @@ export default function MobilePlayer({ beat, onToggle, onSeek, onExpandedChange 
         }}>
         <div className="mp-panel-heading">
           <span>Playback</span>
-          <Link href={beat.slug ? `/beatstore/${beat.slug}` : "/beatstore/beats"}
+          <Link prefetch={false} href={beat.slug ? `/beatstore/${beat.slug}` : "/beatstore/beats"}
             className="fp-license" onClick={() => setExpanded(false)}>License beat</Link>
         </div>
         <div className="mp-seek-row">

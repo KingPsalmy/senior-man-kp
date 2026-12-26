@@ -1,6 +1,6 @@
 // Build for the canonical store host without exporting private runtime settings.
 import { parseEnv } from "node:util"
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 const local = existsSync(".env.local") ? parseEnv(readFileSync(".env.local", "utf8")) : {}
 const env = { ...process.env, NEXT_PUBLIC_SITE_URL:"https://www.seniormankp.com",
@@ -28,3 +28,31 @@ try {
     writeFileSync(modulePath, "export const production = {}, development = {}, test = {};\n")
   }
 }
+
+// Embed only public, fully prerendered pages. Keep the build outputs together
+// so an old document cannot point to script chunks from a different release.
+const { routes } = JSON.parse(readFileSync(".next/prerender-manifest.json", "utf8"))
+const pages = {}
+for (const path of ["/", "/beatstore", "/beatstore/licensing", "/beatstore/contact",
+  "/beatstore/faq", "/beatstore/terms", "/beatstore/privacy"]) {
+  const route = routes[path]
+  if (route?.routeType !== "page" || route.compute !== "static" ||
+      route.response !== "complete" || route.initialRevalidateSeconds !== false) {
+    throw new Error("Review dynamic store route before embedding " + path)
+  }
+  const file = ".next/server/app" + (path === "/" ? "/index" : path)
+  const segments = {}
+  for (const part of readdirSync(file + ".segments", {recursive:true})) {
+    if (!part.endsWith(".segment.rsc")) continue
+    const bytes = readFileSync(file + ".segments/" + part)
+    // Let Next handle any binary component payloads.
+    const body = bytes.toString("utf8")
+    if (bytes.equals(Buffer.from(body))) {
+      segments["/" + part.replaceAll("\\", "/").slice(0, -".segment.rsc".length)] = body
+    }
+  }
+  pages[path] = { html: readFileSync(file + ".html", "utf8"), segments }
+}
+const buildId = readFileSync(".next/BUILD_ID", "utf8").trim()
+writeFileSync(".open-next/public-pages.mjs", "export const buildId = " + JSON.stringify(buildId) +
+  ";\nexport default " + JSON.stringify(pages) + ";\n")

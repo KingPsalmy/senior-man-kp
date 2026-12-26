@@ -71,7 +71,7 @@ export default function Navbar() {
             {links.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                prefetch={false} href={link.href}
                 aria-current={path.startsWith(link.href) ? "page" : undefined}
               >
                 {link.label}
@@ -80,14 +80,14 @@ export default function Navbar() {
           </nav>
           <div className="nav-actions">
             <Link
-              href="/beatstore/favorites"
+              prefetch={false} href="/beatstore/favorites"
               className="icon-button nav-saved"
               aria-label="Saved beats"
             >
               <Heart size={20} />
             </Link>
             <Link
-              href="/beatstore/cart"
+              prefetch={false} href="/beatstore/cart"
               className="nav-cart"
               aria-label={"Cart, " + count + " items"}
             >
@@ -121,7 +121,7 @@ export default function Navbar() {
             { href: "/beatstore/contact", label: "Contact the producer" },
           ].map((link) => (
             <Link
-              href={link.href}
+              prefetch={false} href={link.href}
               key={link.href}
               onClick={() => setMenuPath(null)}
               aria-current={path === link.href ? "page" : undefined}

@@ -110,7 +110,7 @@ export default function HomePage() {
             <em>STARTS HERE</em>
           </h1>
           <div className="hero-buttons">
-            <Link href="/beatstore/beats" className="button primary">
+            <Link prefetch={false} href="/beatstore/beats" className="button primary">
               Discover beats <ArrowUpRight size={20} />
             </Link>
             <Link href="/beatstore/licensing" className="text-link">
@@ -172,7 +172,7 @@ export default function HomePage() {
           <div className="discovery-genres">
             {["Afrobeat", "Afro Fusion", "Amapiano", "R&B"].map((genre) => (
               <Link
-                href={"/beatstore/beats?genre=" + encodeURIComponent(genre)}
+                prefetch={false} href={"/beatstore/beats?genre=" + encodeURIComponent(genre)}
                 key={genre}
               >
                 {genre}
@@ -186,7 +186,7 @@ export default function HomePage() {
           <div>
             <h2>The latest works</h2>
           </div>
-          <Link href="/beatstore/beats" className="text-link">
+          <Link prefetch={false} href="/beatstore/beats" className="text-link">
             Full catalog <ArrowUpRight size={18} />
           </Link>
         </div>
@@ -226,7 +226,7 @@ export default function HomePage() {
           <h2>Buy 2 beats, get 1 free</h2>
           <p>Choose three beats with the same license and the lowest-priced beat is free</p>
         </div>
-        <Link href="/beatstore/beats" className="button primary">
+        <Link prefetch={false} href="/beatstore/beats" className="button primary">
           Choose beats <ArrowRight size={18} />
         </Link>
       </section>

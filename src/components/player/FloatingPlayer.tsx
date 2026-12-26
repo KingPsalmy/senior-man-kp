@@ -446,7 +446,7 @@ export default function FloatingPlayer() {
             </div>
 
             <Link
-              href={beat.slug ? `/beatstore/${beat.slug}` : "/beatstore/beats"}
+              prefetch={false} href={beat.slug ? `/beatstore/${beat.slug}` : "/beatstore/beats"}
               className="fp-license"
             >
               License

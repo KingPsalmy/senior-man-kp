@@ -56,7 +56,7 @@ export default function SimilarBeats({ beatId, title }: Props) {
 
       <div className="similar-beats-grid">
         {beats.map((beat) => (
-          <Link key={beat.id} href={`/beatstore/${beat.slug}`} style={{ textDecoration: "none" }}>
+          <Link prefetch={false} key={beat.id} href={`/beatstore/${beat.slug}`} style={{ textDecoration: "none" }}>
             <div style={{
               backgroundColor: "var(--bg-card)",
               border: "1px solid var(--border-subtle)",

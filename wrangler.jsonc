@@ -8,6 +8,8 @@
   "main": "cloudflare-worker.mjs",
   "compatibility_date": "2026-05-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
+  "define": { "process.env.NODE_ENV": "\"production\"" },
+  "r2_buckets": [{ "binding": "STORE_MEDIA", "bucket_name": "senior-man-kp-stems" }],
   "workers_dev": false,
   "preview_urls": false,
   "assets": {
