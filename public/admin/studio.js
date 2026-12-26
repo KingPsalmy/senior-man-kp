@@ -27,7 +27,20 @@
     installPrompt = null
     try { await prompt.prompt() } catch { el("help").hidden = false }
   }
+  // A refresh can overlap a view or inbox request. End the pulse only when
+  // the last request settles, including failures, timeouts and cancellations.
+  let pending = 0
+  function activity(delta) {
+    pending += delta
+    document.body.toggleAttribute("data-loading", pending > 0)
+    document.querySelector("main").setAttribute("aria-busy", String(pending > 0))
+  }
   async function call(action, values) {
+    activity(1)
+    try { return await studioRequest(action, values) }
+    finally { activity(-1) }
+  }
+  async function studioRequest(action, values) {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 20000)
     const response = await fetch(action === "code" || action === "verify" ? "/api/admin/session" : "/api/admin/studio", {
@@ -135,7 +148,7 @@
     el("retry").hidden = false
   }
   function refreshSafely() {
-    if (!working) refresh().catch(error => {
+    if (!working) return refresh().catch(error => {
       if (!el("login").hidden && error.message === "Sign in to Studio Manager") return
       fail(error)
     })
@@ -268,6 +281,7 @@
       el("view-status").textContent = ""
       const inbox = document.createElement("studio-inbox")
       if (view === "message" && parts[1]) inbox.setAttribute("message-id", parts[1])
+      inbox.addEventListener("studio-activity", event => activity(event.detail))
       inbox.addEventListener("session-ended", showLogin)
       inbox.addEventListener("inbox-read", refreshSafely)
       el("results").appendChild(inbox)
@@ -292,7 +306,8 @@
   async function start() {
     // The sign-in flow must not wait on a slow or disabled background service.
     // A valid admin session is restored by the summary request before showing any login form.
-    refreshSafely()
+    el("opening").hidden = false
+    refreshSafely().finally(() => { el("opening").hidden = true })
     if ("serviceWorker" in navigator && window.isSecureContext) {
       try {
         await navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" })

@@ -217,8 +217,8 @@ button:disabled {
   text-decoration: none;
 }
 .brand img {
-  width: 85px;
-  height: 66px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
 }
 .brand > span {
@@ -1220,8 +1220,8 @@ button:disabled {
   padding-block: 45px;
 }
 .footer-brand img {
-  width: 100px;
-  height: 75px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
   margin-top: -12px;
 }
@@ -1462,8 +1462,8 @@ button:disabled {
     display: flex;
   }
   .brand img {
-    width: 72px;
-    height: 58px;
+    width: 48px;
+    height: 48px;
   }
   .brand > span {
     padding-left: 12px;
@@ -1670,7 +1670,8 @@ button:disabled {
     gap: 8px;
   }
   .brand img {
-    width: 56px;
+    width: 44px;
+    height: 44px;
   }
   .nav-container {
     width: calc(100% - 28px);
@@ -3448,7 +3449,7 @@ button:disabled {
 @media(max-width:600px){.blended-hero .hero-editorial h1{font-size:clamp(20px,7.1vw,42px)}}
 
 @media (max-width: 360px) {
-  .brand img { width: 48px; }
+  .brand img { width: 40px; height: 40px; }
   .brand-wordmark strong { font-size: 16px; }
   .nav-cart > span { display: none; }
 }
@@ -3476,7 +3477,7 @@ button:disabled {
   text-transform: uppercase;
   letter-spacing: .14em;
 }
-.login-identity img { border-radius: 50%; }
+.login-identity img { border-radius: 23%; }
 .login-intro > .text-link { margin-top: 0; }
 .blended-hero .hero-buttons { margin-top: clamp(26px,4vh,42px); }
 .blended-hero .hero-editorial h1 em { color: #ebc888; }

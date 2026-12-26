@@ -2,7 +2,7 @@
 [hidden],p:empty { display:none!important }
 body { margin:0; background:#0b100d; color:#f4f2e9; font:15px/1.45 system-ui,sans-serif; color-scheme:dark; padding-bottom:calc(30px + env(safe-area-inset-bottom,0px)) }
 .wrap { width:92%; max-width:980px; margin:auto }
-header { background:#101a14; padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px; border-bottom:1px solid #29382f }
+header { position:sticky; top:0; z-index:2; background:#101a14; padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px; border-bottom:1px solid #29382f }
 .row,.brand,.actions,button,nav a,#digest { display:flex; align-items:center; gap:10px }
 .row,button { justify-content:space-between }
 .brand { font-size:14px; font-weight:700 }
@@ -67,7 +67,7 @@ time { font-size:12px; color:#a4b5a7 }
 @media(max-width:360px) { .brand { gap:5px } .store { font-size:13px } .panel { padding:14px } }
 
 #full { display:block; width:fit-content; padding:14px 0; margin:0 auto 12px }
-#browse,#settings { scroll-margin-top:14px }
+#browse,#settings { scroll-margin-top:calc(82px + env(safe-area-inset-top,0px)) }
 #browse .row a { display:block; padding:12px 0 12px 10px }
 #browse .actions { justify-content:space-between }
 nav a[aria-current] { background:#19261d; color:#f5d594 }
@@ -76,4 +76,20 @@ nav a[aria-current] { background:#19261d; color:#f5d594 }
 #help { max-width:36em; margin-inline:auto }
 @supports(padding:max(0px)) {
   .wrap { padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px) }
+}
+
+/* Animate the mark only for the duration of an actual request. */
+.studio-mark { display:block; flex:none; width:46px; height:46px; opacity:1 }
+#opening {
+  position:fixed; inset:0; z-index:3; display:grid; place-items:center;
+  background:radial-gradient(ellipse at center,#12221a 0%,#0c110e 64%); pointer-events:none
+}
+#opening .studio-mark { width:clamp(108px,32vw,148px); height:clamp(108px,32vw,148px) }
+body[data-loading] .studio-mark { animation:studio-pulse 1.5s ease-in-out infinite }
+@keyframes studio-pulse {
+  0%,100% { opacity:.42; transform:scale(.93) }
+  48%,55% { opacity:1; transform:scale(1) }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-loading] .studio-mark { animation:none }
 }

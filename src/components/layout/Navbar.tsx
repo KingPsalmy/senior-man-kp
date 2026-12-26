@@ -1,6 +1,5 @@
 "use client"
 import Image from "next/image"
-import { mediaAssets } from "@/lib/media-assets"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -61,7 +60,7 @@ export default function Navbar() {
         )}
         <div className="nav-container">
           <Link href="/beatstore" className="brand" aria-label="Senior Man KP Beat Store home">
-            <Image unoptimized width={1024} height={1024} src={mediaAssets["logo-white"]} alt="Senior Man KP" />
+            <Image unoptimized width={192} height={192} src="/media/kp-round-v3-192.png" alt="Senior Man KP" />
             <span className="brand-wordmark">
               <small>THE</small>
               <strong>BEAT STORE</strong>

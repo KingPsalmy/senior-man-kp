@@ -46,7 +46,7 @@ export default function AdminSidebar() {
   return (
     <aside className="studio-sidebar">
       <Link href="/admin/dashboard" className="studio-brand">
-        <Image unoptimized src="/admin/kp-192.png" width="48" height="48" alt="" />
+        <Image unoptimized src="/media/kp-round-v3-192.png" width="48" height="48" alt="" />
         <div>
           SENIOR MAN KP<small>STUDIO MANAGER</small>
         </div>

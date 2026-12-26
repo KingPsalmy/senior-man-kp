@@ -66,6 +66,7 @@
       const controller = this.controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 25000)
       let response, result
+      this.dispatchEvent(new CustomEvent("studio-activity", { detail: 1 }))
       try {
         response = await fetch("/api/admin/studio", {
           method:"POST", credentials:"same-origin", cache:"no-store", signal:controller.signal,
@@ -74,7 +75,10 @@
         result = await response.json()
       } catch {
         throw new Error("Check your connection and try again")
-      } finally { clearTimeout(timer) }
+      } finally {
+        clearTimeout(timer)
+        this.dispatchEvent(new CustomEvent("studio-activity", { detail: -1 }))
+      }
       if (response.status === 401 || response.status === 403) {
         this.shadowRoot.replaceChildren()
         this.dispatchEvent(new Event("session-ended"))

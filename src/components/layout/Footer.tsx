@@ -1,6 +1,5 @@
 "use client"
 import Image from "next/image"
-import { mediaAssets } from "@/lib/media-assets"
 import Link from "next/link"
 import { ArrowUpRight, ArrowRight } from "lucide-react"
 const socials = [
@@ -16,7 +15,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Image unoptimized width={1024} height={1024} src={mediaAssets["logo-white"]} alt="Senior Man KP" />
+            <Image unoptimized width={192} height={192} src="/media/kp-round-v3-192.png" alt="Senior Man KP" />
             <p>Senior Man KP</p>
           </div>
           <div>

@@ -58,11 +58,19 @@ test("Cloudflare supports the no-redirect Studio push transport and keeps Studio
   assert.equal(manifest.scope,"/admin/")
   const worker=readFileSync("public/admin/sw.js","utf8")
   const html=readFileSync("public/admin/studio.html","utf8")
+  const css=readFileSync("public/admin/studio.css","utf8")
+  assert.doesNotMatch(html + worker + JSON.stringify(manifest), /kp-(face|head)|studio-face/)
+  assert.match(css, /body\[data-loading\] \.studio-mark \{ animation:studio-pulse/)
+  assert.match(css, /prefers-reduced-motion:reduce/)
   for(const size of [192,512]) {
     const icon = manifest.icons.find((item:{sizes:string})=>item.sizes===size+"x"+size)
     const file=readFileSync("public"+icon.src)
     assert.equal(file.readUInt32BE(16),size)
     assert.equal(file.readUInt32BE(20),size)
-    if (size===192) assert.ok(worker.includes(icon.src) && html.includes(icon.src))
+    assert.ok(html.includes(icon.src))
+    if (size===192) {
+      assert.ok(worker.includes(icon.src))
+      assert.ok(file.equals(readFileSync("src/app/icon.png")))
+    }
   }
 })
